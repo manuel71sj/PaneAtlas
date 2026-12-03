@@ -21,7 +21,7 @@
   <p class="subtitle">모든 모니터와 데스크탑을 지도 한 장으로 보고 옮기는 macOS 앱, 0~4단계 구현 계획</p>
   <dl class="meta">
     <div><dt>문서번호</dt><dd>—</dd></div>
-    <div><dt>판</dt><dd>초안</dd></div>
+    <div><dt>판</dt><dd>0.2</dd></div>
     <div><dt>대상</dt><dd>PaneAtlas (macOS)</dd></div>
     <div><dt>일자</dt><dd>2026-12-03</dd></div>
     <div class="status"><dt>상태</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-status"/></svg>검토 중</dd></div>
@@ -262,6 +262,291 @@
         </tbody>
       </table>
     </div>
+
+    <h3>상세 화면</h3>
+    <p>그림 2 말고 앱에 있는 나머지 화면과, 지도에서 조작하는 동안의 모습입니다. 이 계획에 적힌 화면만 그렸고 그림 제목에 도입 단계를 붙였습니다. 문구와 배치는 시안이라 구현하면서 바뀔 수 있습니다.</p>
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 216" role="img" aria-labelledby="cap3">
+        <rect class="pn" x="0" y="8" width="400" height="24" rx="3"/>
+        <text class="dim sm" x="12" y="24">메뉴 막대</text>
+        <rect class="sk" x="282" y="15" width="14" height="10" rx="2"/>
+        <rect class="sk" x="306" y="15" width="14" height="10" rx="2"/>
+        <rect class="tag-on" x="345" y="13" width="14" height="14" rx="3"/>
+        <rect class="hot" x="339" y="10" width="26" height="20" rx="4"/>
+        <rect class="sk" x="376" y="15" width="16" height="10" rx="2"/>
+        <rect class="fr" x="200" y="38" width="200" height="104" rx="6"/>
+        <circle class="pri" cx="216" cy="58" r="4"/>
+        <text class="sm" x="228" y="62">손쉬운 사용 권한: 허용됨</text>
+        <line class="ln" x1="208" y1="76" x2="392" y2="76"/>
+        <text x="216" y="98">설정…</text>
+        <line class="ln" x1="208" y1="110" x2="392" y2="110"/>
+        <text x="216" y="130">종료</text>
+        <text class="dim sm" x="200" y="162">권한이 없으면 「허용 안 됨」</text>
+        <circle class="no" cx="200" cy="38" r="10"/><text class="no-t" x="200" y="42">1</text>
+
+        <rect class="fr" x="440" y="8" width="440" height="200" rx="6"/>
+        <rect class="pn" x="440" y="8" width="440" height="28"/>
+        <circle class="tag" cx="456" cy="22" r="5"/><circle class="tag" cx="472" cy="22" r="5"/><circle class="tag" cx="488" cy="22" r="5"/>
+        <text class="bd" x="660" y="26" text-anchor="middle">손쉬운 사용 권한</text>
+        <rect class="tag-on" x="464" y="56" width="40" height="40" rx="9"/>
+        <text class="bd" x="520" y="68">PaneAtlas가 다른 앱의 창을 읽고 옮기려면</text>
+        <text class="bd" x="520" y="86">손쉬운 사용 권한이 필요합니다.</text>
+        <text class="dim sm" x="520" y="114">시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용에서</text>
+        <text class="dim sm" x="520" y="130">PaneAtlas를 켜 주세요.</text>
+        <rect class="pri" x="736" y="164" width="128" height="30" rx="4"/>
+        <text class="pri-t" x="800" y="184" text-anchor="middle">시스템 설정 열기</text>
+        <circle class="no" cx="440" cy="8" r="10"/><text class="no-t" x="440" y="12">2</text>
+      </svg>
+      <figcaption>
+        <p id="cap3">그림 3 메뉴 막대 메뉴(①)와 권한 안내 창(②) · 1단계</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+    <p><b>메뉴와 권한 안내.</b> 메뉴 막대 아이콘을 누르면 권한 상태·설정·종료 세 줄만 나옵니다. 손쉬운 사용 권한이 없을 때만 안내 창이 뜨고, 「시스템 설정 열기」로 해당 설정 화면에 보냅니다.</p>
+
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 292" role="img" aria-labelledby="cap4">
+        <circle class="no" cx="10" cy="12" r="10"/><text class="no-t" x="10" y="16">1</text>
+        <text class="sm" x="26" y="16">가장자리에 놓기 · 1단계</text>
+        <rect class="fr" x="0" y="28" width="360" height="203" rx="3"/>
+        <rect class="tag" x="0" y="28" width="20" height="203"/>
+        <rect class="tag" x="340" y="28" width="20" height="203"/>
+        <rect class="tag" x="20" y="28" width="320" height="18"/>
+        <text class="dim sm" x="260" y="41" text-anchor="middle">위쪽: 전체 채우기</text>
+        <rect class="later" x="3" y="31" width="174" height="197" rx="3"/>
+        <text class="dim sm" x="90" y="128" text-anchor="middle">왼쪽 반 화면</text>
+        <rect class="pn" x="2" y="150" width="130" height="64" rx="3"/>
+        <rect class="hot" x="2" y="150" width="130" height="64" rx="3"/>
+        <rect class="tag-on" x="20" y="156" width="10" height="10" rx="2"/><text class="sm" x="36" y="165">Safari</text>
+        <path class="tag-on" d="M8 172v15l4-4 3 7 3-1.5-3-6.5h5Z"/>
+
+        <circle class="no" cx="400" cy="12" r="10"/><text class="no-t" x="400" y="16">2</text>
+        <text class="sm" x="416" y="16">격자 칸에 놓기 · 2단계</text>
+        <rect class="fr" x="400" y="28" width="114" height="204" rx="3"/>
+        <line class="ln" x1="400" y1="96" x2="514" y2="96"/><line class="ln" x1="400" y1="164" x2="514" y2="164"/>
+        <rect class="later" x="403" y="99" width="108" height="62" rx="3"/>
+        <text class="dim sm" x="457" y="116" text-anchor="middle">가운데 칸</text>
+        <rect class="pn" x="436" y="126" width="100" height="44" rx="3"/>
+        <rect class="hot" x="436" y="126" width="100" height="44" rx="3"/>
+        <rect class="tag-on" x="442" y="132" width="10" height="10" rx="2"/><text class="sm" x="458" y="141">Slack</text>
+        <path class="tag-on" d="M446 148v15l4-4 3 7 3-1.5-3-6.5h5Z"/>
+        <text class="dim sm" x="457" y="250" text-anchor="middle">세로 모니터 1×3</text>
+
+        <circle class="no" cx="570" cy="12" r="10"/><text class="no-t" x="570" y="16">3</text>
+        <text class="sm" x="586" y="16">데스크탑 타일에 놓기 · 2단계</text>
+        <rect class="fr" x="570" y="28" width="220" height="138" rx="3"/>
+        <rect class="pn" x="582" y="40" width="120" height="72" rx="3"/>
+        <rect class="tag-on" x="588" y="46" width="10" height="10" rx="2"/><text class="sm" x="604" y="55">메모</text>
+        <rect class="tag-on" x="570" y="176" width="40" height="20" rx="4"/><text class="inv sm" x="590" y="190" text-anchor="middle">1</text>
+        <rect class="tag" x="616" y="176" width="40" height="20" rx="4"/><text class="dim sm" x="636" y="190" text-anchor="middle">2</text>
+        <rect class="later" x="612" y="172" width="48" height="28" rx="6"/>
+        <rect class="tag" x="666" y="176" width="40" height="20" rx="4"/><text class="dim sm" x="686" y="190" text-anchor="middle">3</text>
+        <rect class="pn" x="620" y="206" width="96" height="40" rx="3"/>
+        <rect class="hot" x="620" y="206" width="96" height="40" rx="3"/>
+        <rect class="tag-on" x="626" y="220" width="10" height="10" rx="2"/><text class="sm" x="642" y="229">Safari</text>
+        <path class="tag-on" d="M622 180v15l4-4 3 7 3-1.5-3-6.5h5Z"/>
+        <text class="dim sm" x="570" y="262">0단계에서 가능하다고 나올 때만</text>
+
+        <rect class="tag" x="0" y="270" width="24" height="14"/><text class="sm" x="30" y="281">가장자리 영역(위: 전체, 좌·우: 반 화면)</text>
+        <rect class="later" x="300" y="270" width="24" height="14" rx="3"/><text class="sm" x="330" y="281">놓을 자리 미리보기</text>
+        <rect class="hot" x="460" y="270" width="24" height="14" rx="3"/><text class="sm" x="490" y="281">끄는 창</text>
+        <rect class="tag-on" x="580" y="270" width="24" height="14" rx="4"/><text class="sm" x="610" y="281">현재 데스크탑</text>
+      </svg>
+      <figcaption>
+        <p id="cap4">그림 4 창을 끄는 동안 놓을 자리 (① 1단계, ②·③ 2단계)</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+    <p><b>놓을 자리.</b> 끄는 동안 마우스가 가장자리 띠에 들어가면 반 화면이나 전체 자리를, 격자를 설정한 모니터에서는 마우스 아래 칸을 점선으로 미리 보여 줍니다. 띠의 폭은 1단계에서 직접 써 보고 정합니다.</p>
+
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 270" role="img" aria-labelledby="cap5">
+        <rect class="fr" x="0" y="0" width="600" height="268" rx="6"/>
+        <rect class="pn" x="0" y="0" width="600" height="34"/>
+        <text class="bd" x="16" y="22">PaneAtlas</text>
+        <rect class="ghost" x="296" y="6" width="208" height="22" rx="4"/>
+        <text class="sm" x="308" y="21">saf</text>
+        <line class="ln" x1="328" y1="10" x2="328" y2="24"/>
+        <rect class="tag" x="516" y="9" width="72" height="16" rx="8"/><text class="dim sm" x="552" y="21" text-anchor="middle">Esc 닫기</text>
+        <circle class="no" cx="296" cy="6" r="10"/><text class="no-t" x="296" y="10">1</text>
+
+        <text class="dim sm" x="16" y="96">모니터 1</text>
+        <rect class="fr" x="16" y="102" width="124" height="81" rx="3"/>
+        <rect class="pn" x="22" y="108" width="76" height="40" rx="3"/>
+        <rect class="tag-on" x="27" y="113" width="8" height="8" rx="2"/><text class="dim sm" x="40" y="121">메모</text>
+        <text class="dim sm" x="27" y="137">할 일</text>
+        <rect class="pn" x="58" y="136" width="76" height="40" rx="3"/>
+        <rect class="tag-on" x="63" y="141" width="8" height="8" rx="2"/><text class="dim sm" x="76" y="149">터미널</text>
+        <text class="dim sm" x="63" y="165">zsh</text>
+
+        <text class="dim sm" x="152" y="64">모니터 2</text>
+        <rect class="fr" x="152" y="70" width="194" height="110" rx="3"/>
+        <rect class="pn" x="160" y="78" width="118" height="70" rx="3"/>
+        <rect class="tag-on" x="165" y="83" width="8" height="8" rx="2"/><text class="dim sm" x="178" y="91">Xcode</text>
+        <text class="dim sm" x="165" y="107">Geometry.swift</text>
+        <rect class="pn" x="230" y="112" width="106" height="60" rx="3"/>
+        <rect class="hot" x="230" y="112" width="106" height="60" rx="3"/>
+        <rect class="tag-on" x="235" y="117" width="8" height="8" rx="2"/><text class="bd sm" x="248" y="125">Safari</text>
+        <text class="sm" x="235" y="141">PaneAtlas 구…</text>
+        <circle class="no" cx="336" cy="112" r="10"/><text class="no-t" x="336" y="116">2</text>
+
+        <text class="dim sm" x="358" y="50">모니터 3</text>
+        <rect class="fr" x="358" y="56" width="76" height="136" rx="3"/>
+        <rect class="pn" x="364" y="64" width="64" height="56" rx="3"/>
+        <rect class="tag-on" x="369" y="69" width="8" height="8" rx="2"/><text class="dim sm" x="382" y="77">Slack</text>
+        <text class="dim sm" x="369" y="93">#general</text>
+
+        <text class="dim sm" x="446" y="84">모니터 4</text>
+        <rect class="fr" x="446" y="90" width="138" height="86" rx="3"/>
+        <rect class="pn" x="454" y="98" width="96" height="50" rx="3"/>
+        <rect class="tag-on" x="459" y="103" width="8" height="8" rx="2"/><text class="dim sm" x="472" y="111">미리보기</text>
+        <text class="dim sm" x="459" y="127">도면.pdf</text>
+
+        <text class="dim sm" x="16" y="230">Space 타일 줄은 그림 2와 같아 생략</text>
+        <text class="sm" x="16" y="252">Enter: 강조된 창을 앞으로 가져오고 지도를 닫음</text>
+
+        <text class="dim sm" x="630" y="16">창 상자 확대</text>
+        <rect class="pn" x="630" y="24" width="250" height="110" rx="4"/>
+        <rect class="hot" x="630" y="24" width="250" height="110" rx="4"/>
+        <rect class="tag-on" x="644" y="38" width="22" height="22" rx="5"/>
+        <text class="bd" x="676" y="54">Safari</text>
+        <text class="sm" x="644" y="84">PaneAtlas 구현 계획</text>
+        <text class="sm" x="630" y="164">· 앱 아이콘 + 앱 이름</text>
+        <text class="sm" x="630" y="184">· 창 제목: 상자보다 길면 말줄임</text>
+        <text class="sm" x="630" y="204">· 위치·크기: 실제 창을 지도 축척으로</text>
+        <text class="sm" x="630" y="224">· 겹침: 쌓임 순서대로 위에 그림</text>
+        <text class="sm" x="630" y="244">· 검색 일치: 강조 고리</text>
+      </svg>
+      <figcaption>
+        <p id="cap5">그림 5 창 검색(① 검색어, ② 맞는 창)과 창 상자 · 1단계</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 392" role="img" aria-labelledby="cap6">
+        <rect class="fr" x="0" y="0" width="880" height="364" rx="6"/>
+        <rect class="pn" x="0" y="0" width="880" height="34"/>
+        <text class="bd" x="16" y="22">PaneAtlas</text>
+        <rect class="ghost" x="556" y="6" width="224" height="22" rx="4"/>
+        <text class="dim sm" x="568" y="21">창 검색 (입력하면 바로 찾기)</text>
+        <rect class="tag" x="792" y="9" width="72" height="16" rx="8"/><text class="dim sm" x="828" y="21" text-anchor="middle">Esc 닫기</text>
+
+        <rect class="tag-on" x="24" y="70" width="188" height="22" rx="11"/>
+        <text class="inv sm" x="118" y="85" text-anchor="middle">크기 변경 거부됨 · 실제 위치 반영</text>
+        <circle class="no" cx="24" cy="70" r="10"/><text class="no-t" x="24" y="74">2</text>
+        <text class="dim sm" x="24" y="104">모니터 1 · 내장</text>
+        <rect class="fr" x="24" y="110" width="180" height="117" rx="3"/>
+        <rect class="pn" x="34" y="120" width="110" height="58" rx="3"/>
+        <rect class="tag-on" x="40" y="126" width="10" height="10" rx="2"/><text class="sm" x="56" y="135">메모</text>
+        <rect class="pn" x="92" y="160" width="104" height="58" rx="3"/>
+        <rect class="tag-on" x="98" y="166" width="10" height="10" rx="2"/><text class="sm" x="114" y="175">터미널</text>
+
+        <text class="dim sm" x="220" y="64">모니터 2 · 4K 가로</text>
+        <rect class="fr" x="220" y="70" width="280" height="158" rx="3"/>
+        <rect class="pn" x="232" y="82" width="170" height="100" rx="3"/>
+        <rect class="hot" x="232" y="82" width="170" height="100" rx="3"/>
+        <rect class="tag-on" x="238" y="88" width="10" height="10" rx="2"/><text class="sm" x="254" y="97">Xcode</text>
+        <rect class="pn" x="330" y="130" width="150" height="86" rx="3"/>
+        <rect class="hot" x="330" y="130" width="150" height="86" rx="3"/>
+        <rect class="tag-on" x="336" y="136" width="10" height="10" rx="2"/><text class="sm" x="352" y="145">Safari</text>
+        <circle class="no" cx="232" cy="82" r="10"/><text class="no-t" x="232" y="86">3</text>
+
+        <text class="dim sm" x="516" y="50">모니터 3 · 세로</text>
+        <rect class="fr" x="516" y="56" width="110" height="196" rx="3"/>
+        <rect class="pn" x="524" y="66" width="94" height="90" rx="3"/>
+        <rect class="tag-on" x="530" y="72" width="10" height="10" rx="2"/><text class="sm" x="546" y="81">Slack</text>
+
+        <text class="dim sm" x="642" y="78">모니터 4</text>
+        <rect class="fr" x="642" y="90" width="200" height="125" rx="3"/>
+        <rect class="later" x="638" y="86" width="208" height="133" rx="5"/>
+        <text class="dim sm" x="742" y="120" text-anchor="middle">Slack 창을 여기로 모음</text>
+        <rect class="tag-on" x="728" y="134" width="28" height="28" rx="6"/>
+        <rect class="hot" x="724" y="130" width="36" height="36" rx="8"/>
+
+        <rect class="tag-on" x="24" y="237" width="40" height="20" rx="4"/><text class="inv sm" x="44" y="251" text-anchor="middle">1</text>
+        <rect class="tag" x="70" y="237" width="40" height="20" rx="4"/><text class="dim sm" x="90" y="251" text-anchor="middle">2</text>
+        <rect class="fr c" x="116" y="237" width="64" height="20" rx="4"/><text class="sm" x="148" y="251" text-anchor="middle">전체 화면</text>
+        <rect class="tag-on" x="220" y="238" width="40" height="20" rx="4"/><text class="inv sm" x="240" y="252" text-anchor="middle">1</text>
+        <rect class="tag" x="266" y="238" width="40" height="20" rx="4"/><text class="dim sm" x="286" y="252" text-anchor="middle">2</text>
+        <rect class="tag" x="312" y="238" width="40" height="20" rx="4"/><text class="dim sm" x="332" y="252" text-anchor="middle">3</text>
+        <rect class="tag-on" x="516" y="262" width="40" height="20" rx="4"/><text class="inv sm" x="536" y="276" text-anchor="middle">1</text>
+        <rect class="fr c" x="562" y="262" width="64" height="20" rx="4"/><text class="sm" x="594" y="276" text-anchor="middle">전체 화면</text>
+        <rect class="tag-on" x="642" y="225" width="40" height="20" rx="4"/><text class="inv sm" x="662" y="239" text-anchor="middle">1</text>
+        <rect class="tag" x="688" y="225" width="40" height="20" rx="4"/><text class="dim sm" x="708" y="239" text-anchor="middle">2</text>
+
+        <line class="ln" x1="0" y1="294" x2="880" y2="294"/>
+        <text class="dim sm" x="16" y="322">실행 중인 앱</text>
+        <rect class="tag-on" x="126" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="140" y="348" text-anchor="middle">Safari</text>
+        <rect class="tag-on" x="246" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="260" y="348" text-anchor="middle">Xcode</text>
+        <rect class="tag-on" x="366" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="380" y="348" text-anchor="middle">터미널</text>
+        <rect class="tag-on" x="486" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="500" y="348" text-anchor="middle">메모</text>
+        <rect class="tag-on" x="606" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="620" y="348" text-anchor="middle">미리보기</text>
+        <rect class="tag-on" x="728" y="304" width="28" height="28" rx="6"/><text class="dim sm" x="742" y="348" text-anchor="middle">Slack</text>
+        <line class="ln" x1="742" y1="300" x2="742" y2="176"/><path class="ah" d="M737 176 742 168 747 176Z"/>
+        <circle class="no" cx="728" cy="304" r="10"/><text class="no-t" x="728" y="308">1</text>
+
+        <rect class="tag-on" x="0" y="372" width="24" height="14" rx="4"/><text class="sm" x="30" y="383">현재 데스크탑</text>
+        <rect class="tag" x="126" y="372" width="24" height="14" rx="4"/><text class="sm" x="156" y="383">다른 데스크탑</text>
+        <rect class="fr c" x="252" y="372" width="24" height="14" rx="4"/><text class="sm" x="282" y="383">전체 화면 앱</text>
+        <rect class="later" x="378" y="372" width="24" height="14" rx="3"/><text class="sm" x="408" y="383">놓을 자리 미리보기</text>
+        <rect class="hot" x="530" y="372" width="24" height="14" rx="3"/><text class="sm" x="560" y="383">끄는 창·앱</text>
+      </svg>
+      <figcaption>
+        <p id="cap6">그림 6 지도 패널에 더해지는 것 (① 앱 줄·② 이동 실패 표시 · 2단계, ③ 여러 창 선택 · 3단계)</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+    <p><b>2·3단계에서 더해지는 것.</b> 지도 아래에 실행 중인 앱 줄이 붙고, 앱이 크기 변경을 거부하면 그 모니터 위에 짧은 표시가 뜹니다. ⌘Z 실행 취소(2단계)는 따로 그릴 화면 요소가 없어 표 3에만 적었습니다.</p>
+
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 300" role="img" aria-labelledby="cap7">
+        <rect class="fr" x="140" y="0" width="600" height="296" rx="6"/>
+        <rect class="pn" x="140" y="0" width="600" height="28"/>
+        <circle class="tag" cx="156" cy="14" r="5"/><circle class="tag" cx="172" cy="14" r="5"/><circle class="tag" cx="188" cy="14" r="5"/>
+        <text class="bd" x="440" y="19" text-anchor="middle">PaneAtlas 설정</text>
+
+        <text class="bd" x="164" y="66">지도 열기</text>
+        <rect class="tag-on" x="300" y="50" width="44" height="24" rx="4"/><text class="inv" x="322" y="67" text-anchor="middle">⌘</text>
+        <rect class="tag" x="348" y="50" width="44" height="24" rx="4"/><text class="dim" x="370" y="67" text-anchor="middle">⌥</text>
+        <rect class="tag" x="396" y="50" width="44" height="24" rx="4"/><text class="dim" x="418" y="67" text-anchor="middle">⌃</text>
+        <rect class="tag" x="444" y="50" width="44" height="24" rx="4"/><text class="dim" x="466" y="67" text-anchor="middle">⇧</text>
+        <text class="sm" x="500" y="66">두 번 누르기</text>
+        <text class="dim sm" x="300" y="94">마우스가 있는 모니터에 열립니다</text>
+        <circle class="no" cx="300" cy="50" r="10"/><text class="no-t" x="300" y="54">1</text>
+        <line class="ln" x1="160" y1="114" x2="720" y2="114"/>
+
+        <text class="bd" x="164" y="142">모니터별 격자</text>
+        <text class="dim sm" x="400" y="142" text-anchor="middle">가로</text>
+        <text class="dim sm" x="468" y="142" text-anchor="middle">세로</text>
+        <circle class="no" cx="140" cy="138" r="10"/><text class="no-t" x="140" y="142">2</text>
+
+        <text x="164" y="174">모니터 1 · 내장</text>
+        <rect class="ghost" x="380" y="159" width="40" height="22" rx="4"/><text x="400" y="174" text-anchor="middle">2</text>
+        <text class="dim" x="434" y="174" text-anchor="middle">×</text>
+        <rect class="ghost" x="448" y="159" width="40" height="22" rx="4"/><text x="468" y="174" text-anchor="middle">1</text>
+
+        <text x="164" y="206">모니터 2 · 4K 가로</text>
+        <rect class="ghost" x="380" y="191" width="40" height="22" rx="4"/><text x="400" y="206" text-anchor="middle">3</text>
+        <text class="dim" x="434" y="206" text-anchor="middle">×</text>
+        <rect class="ghost" x="448" y="191" width="40" height="22" rx="4"/><text x="468" y="206" text-anchor="middle">1</text>
+
+        <text x="164" y="238">모니터 3 · 세로</text>
+        <rect class="ghost" x="380" y="223" width="40" height="22" rx="4"/><text x="400" y="238" text-anchor="middle">1</text>
+        <text class="dim" x="434" y="238" text-anchor="middle">×</text>
+        <rect class="ghost" x="448" y="223" width="40" height="22" rx="4"/><text x="468" y="238" text-anchor="middle">3</text>
+
+        <text x="164" y="270">모니터 4</text>
+        <rect class="ghost" x="380" y="255" width="40" height="22" rx="4"/><text x="400" y="270" text-anchor="middle">2</text>
+        <text class="dim" x="434" y="270" text-anchor="middle">×</text>
+        <rect class="ghost" x="448" y="255" width="40" height="22" rx="4"/><text x="468" y="270" text-anchor="middle">1</text>
+      </svg>
+      <figcaption>
+        <p id="cap7">그림 7 설정 창 (① 호출 키 · 1단계, ② 모니터별 격자 · 2단계, 칸 수는 예시)</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+    <p><b>설정 창.</b> 1단계에는 호출 키 하나만 있고, 2단계에서 모니터별 격자가 붙습니다. 3단계의 레이아웃·배치 규칙·워크스페이스를 어느 화면에서 다룰지는 아직 정하지 않았습니다(13장 확인 필요 사항).</p>
   </section>
 
   <section class="sec" id="c5">
@@ -522,6 +807,7 @@ paneatlas://tile?display=<span class="s">current</span></code></pre>
     <h3>확인 필요 사항</h3>
     <ul>
       <li><b>이 문서가 정한 정의.</b> 원문에는 이름만 있어 다음 정의는 이 문서가 정했습니다. 워크스페이스와 창 그룹의 정의는 2026-12-03에 사용자가 확인했고, 나머지는 해당 단계를 시작하기 전에 확인합니다. 커스텀 스냅 영역 = 1/3·2/3·1/4 + 모니터별 격자(2단계), 워크스페이스 = 이름 + 레이아웃 + 앱 목록, 창 그룹 = 다중 선택 이동(3단계), 자동화 규칙 = JSON 파일의 트리거 → 동작, 선택적 타일링 = 한 번 실행하는 격자 정리(4단계).</li>
+      <li><b>상세 화면에서 정하지 않은 것.</b> 끄는 동안 1/3·2/3·1/4 영역을 어떤 조작으로 고르는지(2단계), 레이아웃 저장·앱별 배치 규칙·워크스페이스를 어느 화면에서 다루는지(3단계)는 그 단계를 시작하기 전에 정합니다.</li>
       <li><b>0단계 결과.</b> Space 전환 방법과 다른 Space로 창을 옮길 수 있는지가 정해지면 이 문서의 1·2단계를 고칩니다.</li>
       <li><b>Bundle ID와 도메인.</b> <code>com.paneatlas.mac</code>은 공유 대화의 제안입니다. 외부 배포를 정하면 도메인 소유와 함께 다시 봅니다.</li>
     </ul>
