@@ -50,3 +50,6 @@ playground.xcworkspace
 # oh-my-claudecode 런타임 상태 (프로젝트 스킬만 커밋)
 .omc/*
 !.omc/skills/
+
+# xcodegen 생성물 (project.yml만 커밋)
+*.xcodeproj/

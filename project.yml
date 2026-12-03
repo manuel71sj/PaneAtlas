@@ -1,0 +1,24 @@
+name: PaneAtlas
+options:
+  bundleIdPrefix: com.paneatlas
+  deploymentTarget:
+    macOS: "27.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: NM989YJ9T8
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+    SWIFT_VERSION: "6.0"
+targets:
+  PaneAtlas:
+    type: application
+    platform: macOS
+    sources:
+      - PaneAtlas
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.paneatlas.mac
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
