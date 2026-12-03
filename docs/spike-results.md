@@ -19,6 +19,8 @@
 | 「디스플레이마다 별도의 Spaces 사용」 | 켜짐 | `defaults read com.apple.spaces spans-displays` | 키가 없으면 기본값(false = 별도 Spaces 켜짐) |
 | 데스크탑 전환(기본 애니메이션) | 됨(조건부) | ⌃숫자 키 이벤트 합성(`CGEvent`, `.cghidEventTap`) | 시스템 설정 → 키보드 단축키 → Mission Control의 「데스크탑 n으로 전환」을 켜야 함(기본 꺼짐, 1~6만 정의됨). 손쉬운 사용 권한으로 이벤트 게시 가능. 기본 밀기 애니메이션 나옴 |
 | 전체 화면 Space 전환 | 됨(조건부) | `NSRunningApplication.activate()` | 창이 전체 화면 하나뿐인 앱(TextEdit)은 넘어감. Finder처럼 현재 Space에도 창이 있는 앱은 넘어가지 않음 |
+| 창을 다른 Space로 이동: SkyLight 함수 | 안 됨 | `CGSMoveWindowsToManagedSpace`, `CGSAddWindowsToSpaces`+`CGSRemoveWindowsFromSpaces` | 다른 앱(TextEdit) 창에 호출해도 `CGSCopySpacesForWindows` 결과가 그대로. 오류도 돌려주지 않음 |
+| 창을 다른 Space로 이동: 붙잡은 채 전환 | 됨 | 제목 막대에 마우스 누름·끌기 합성 → ⌃숫자 합성 → 마우스 놓기 | 같은 모니터의 Space 1↔3을 두 번 왕복 성공. 그 모니터도 목표 Space로 함께 넘어가고, 시험 동안 포인터가 움직임 |
 
 ## 메모
 
@@ -30,6 +32,7 @@
 - 「데스크탑 n」 번호는 모든 모니터에 걸쳐 `CGSCopyManagedDisplaySpaces` 순서대로 일반 데스크탑만 센다(전체 화면 Space는 세지 않음). 내장 모니터 데스크탑 2개 다음의 ⌃3이 세로 3280U의 데스크탑으로 넘어감을 확인했다. 숫자 단축키는 1~6만 정의돼 있어 데스크탑이 6개를 넘으면 이 방법으로는 갈 수 없다.
 - 다른 Space에 있는 창은 AX `kAXWindowsAttribute`에 나오지 않는다. 그래서 전체 화면 창을 AX로 올려(`kAXRaiseAction`) 넘어가는 방법은 쓸 수 없다. 전체 화면 창은 스크립트(Finder `close`)로도 닫히지 않는다(-10010).
 - `CGSCopyManagedDisplaySpaces`·`CGSMainConnectionID`는 CoreGraphics.tbd에 있어 앱(AppKit 링크)에서는 그대로 링크된다. Foundation만 쓰는 스크립트는 CoreGraphics를 링크하지 않아 링크 오류가 난다.
+- 판정(창을 다른 Space로 이동): SkyLight 함수는 안 되고, 붙잡은 채 전환하는 방법은 된다. 2단계 「다른 Space로 이동」은 이 방법으로 구현할 수 있다. ⌃숫자 단축키가 켜져 있어야 하고, 다른 모니터의 Space로 옮기는 경우는 시험하지 않았다.
 
 ## 모니터 기록 (2026-12-03)
 
