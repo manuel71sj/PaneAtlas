@@ -21,7 +21,7 @@
   <p class="subtitle">모든 모니터와 데스크탑을 지도 한 장으로 보고 옮기는 macOS 앱, 0~4단계 구현 계획</p>
   <dl class="meta">
     <div><dt>문서번호</dt><dd>—</dd></div>
-    <div><dt>판</dt><dd>0.3</dd></div>
+    <div><dt>판</dt><dd>0.4</dd></div>
     <div><dt>대상</dt><dd>PaneAtlas (macOS)</dd></div>
     <div><dt>일자</dt><dd>2026-12-03</dd></div>
     <div class="status"><dt>상태</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-status"/></svg>검토 중</dd></div>
@@ -266,7 +266,7 @@
     <h3>상세 화면</h3>
     <p>그림 2 말고 앱에 있는 나머지 화면과, 지도에서 조작하는 동안의 모습입니다. 이 계획에 적힌 화면만 그렸고 그림 제목에 도입 단계를 붙였습니다. 문구와 배치는 시안이라 구현하면서 바뀔 수 있습니다.</p>
     <figure class="wf">
-      <svg class="chart wf" viewBox="0 0 880 216" role="img" aria-labelledby="cap3">
+      <svg class="chart wf" viewBox="0 0 880 340" role="img" aria-labelledby="cap3">
         <rect class="pn" x="0" y="8" width="400" height="24" rx="3"/>
         <text class="dim sm" x="12" y="24">메뉴 막대</text>
         <rect class="sk" x="282" y="15" width="14" height="10" rx="2"/>
@@ -274,27 +274,38 @@
         <rect class="tag-on" x="345" y="13" width="14" height="14" rx="3"/>
         <rect class="hot" x="339" y="10" width="26" height="20" rx="4"/>
         <rect class="sk" x="376" y="15" width="16" height="10" rx="2"/>
-        <rect class="fr" x="200" y="38" width="200" height="104" rx="6"/>
+        <rect class="fr" x="200" y="38" width="200" height="126" rx="6"/>
         <circle class="pri" cx="216" cy="58" r="4"/>
         <text class="sm" x="228" y="62">손쉬운 사용 권한: 허용됨</text>
-        <line class="ln" x1="208" y1="76" x2="392" y2="76"/>
-        <text x="216" y="98">설정…</text>
-        <line class="ln" x1="208" y1="110" x2="392" y2="110"/>
-        <text x="216" y="130">종료</text>
-        <text class="dim sm" x="200" y="162">권한이 없으면 「허용 안 됨」</text>
+        <circle class="pri" cx="216" cy="80" r="4"/>
+        <text class="sm" x="228" y="84">데스크탑 전환 단축키: 켜짐</text>
+        <line class="ln" x1="208" y1="98" x2="392" y2="98"/>
+        <text x="216" y="120">설정…</text>
+        <line class="ln" x1="208" y1="132" x2="392" y2="132"/>
+        <text x="216" y="152">종료</text>
+        <text class="dim sm" x="200" y="184">꺼져 있으면 「허용 안 됨」·「꺼짐」</text>
         <circle class="no" cx="200" cy="38" r="10"/><text class="no-t" x="200" y="42">1</text>
 
-        <rect class="fr" x="440" y="8" width="440" height="200" rx="6"/>
+        <rect class="fr" x="440" y="8" width="440" height="300" rx="6"/>
         <rect class="pn" x="440" y="8" width="440" height="28"/>
         <circle class="tag" cx="456" cy="22" r="5"/><circle class="tag" cx="472" cy="22" r="5"/><circle class="tag" cx="488" cy="22" r="5"/>
-        <text class="bd" x="660" y="26" text-anchor="middle">손쉬운 사용 권한</text>
+        <text class="bd" x="660" y="26" text-anchor="middle">PaneAtlas 권한</text>
         <rect class="tag-on" x="464" y="56" width="40" height="40" rx="9"/>
         <text class="bd" x="520" y="68">PaneAtlas가 다른 앱의 창을 읽고 옮기려면</text>
         <text class="bd" x="520" y="86">손쉬운 사용 권한이 필요합니다.</text>
-        <text class="dim sm" x="520" y="114">시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용에서</text>
-        <text class="dim sm" x="520" y="130">PaneAtlas를 켜 주세요.</text>
-        <rect class="pri" x="736" y="164" width="128" height="30" rx="4"/>
-        <text class="pri-t" x="800" y="184" text-anchor="middle">시스템 설정 열기</text>
+        <text class="dim sm" x="520" y="110">시스템 설정 › 개인정보 보호 및 보안 ›</text>
+        <text class="dim sm" x="520" y="126">기기 제어 및 데이터 접근에서 PaneAtlas를 켜 주세요.</text>
+        <rect class="pri" x="736" y="138" width="128" height="28" rx="4"/>
+        <text class="pri-t" x="800" y="157" text-anchor="middle">시스템 설정 열기</text>
+        <line class="ln" x1="456" y1="180" x2="864" y2="180"/>
+        <rect class="tag-on" x="464" y="196" width="40" height="40" rx="9"/>
+        <text class="bd" x="520" y="208">데스크탑 타일로 Space를 전환하려면</text>
+        <text class="bd" x="520" y="226">「데스크탑 n으로 전환」 단축키가 필요합니다.</text>
+        <text class="dim sm" x="520" y="250">시스템 설정 › 키보드 › 키보드 단축키 › Mission Control에서</text>
+        <text class="dim sm" x="520" y="266">「데스크탑 1로 전환」부터 데스크탑 수만큼 켜 주세요.</text>
+        <rect class="pri" x="736" y="272" width="128" height="28" rx="4"/>
+        <text class="pri-t" x="800" y="291" text-anchor="middle">시스템 설정 열기</text>
+        <text class="dim sm" x="440" y="330">꺼진 항목만 보이고, 켜지면 그 줄이 사라지며 모두 켜지면 창이 닫힘</text>
         <circle class="no" cx="440" cy="8" r="10"/><text class="no-t" x="440" y="12">2</text>
       </svg>
       <figcaption>
@@ -302,7 +313,7 @@
         <button type="button" class="btn" data-zoom>확대</button>
       </figcaption>
     </figure>
-    <p><b>메뉴와 권한 안내.</b> 메뉴 막대 아이콘을 누르면 권한 상태·설정·종료 세 줄만 나옵니다. 손쉬운 사용 권한이 없거나 「데스크탑 n으로 전환」 단축키가 꺼져 있을 때만 안내 창이 뜨고, 「시스템 설정 열기」로 해당 설정 화면에 보냅니다.</p>
+    <p><b>메뉴와 권한 안내.</b> 메뉴 막대 아이콘을 누르면 손쉬운 사용 권한·데스크탑 전환 단축키 상태와 설정·종료만 나옵니다. 손쉬운 사용 권한이 없거나 「데스크탑 n으로 전환」 단축키가 꺼져 있을 때만 안내 창이 뜨고, 「시스템 설정 열기」로 해당 설정 화면에 보냅니다.</p>
 
     <figure class="wf">
       <svg class="chart wf" viewBox="0 0 880 292" role="img" aria-labelledby="cap4">

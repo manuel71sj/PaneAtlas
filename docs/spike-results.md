@@ -9,7 +9,7 @@
 | 번호 | 항목 | 결과 | 쓴 함수·방법 | 근거와 조건 |
 |---|---|---|---|---|
 | 1 | 메뉴 막대 앱 뼈대 | 됨 | `project.yml`(xcodegen), SwiftUI `MenuBarExtra`, `INFOPLIST_KEY_LSUIElement` | 샌드박스 entitlement 없음, Dock 아이콘 없음 |
-| 2 | 손쉬운 사용 권한 요청 | 됨 | `AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true])` | 처음 실행 때 시스템 안내 창이 뜨고, 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 켜면 허용됨 |
+| 2 | 손쉬운 사용 권한 요청 | 됨 | `AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true])` | 처음 실행 때 시스템 안내 창이 뜨고, 시스템 설정 → 개인정보 보호 및 보안 → 기기 제어 및 데이터 접근(macOS 27에서 손쉬운 사용 권한 목록의 이름)에서 켜면 허용됨. 이 프롬프트 없이 권한을 초기화한 뒤에도 목록에 PaneAtlas가 나옴 |
 | 2 | 재빌드 후 권한 유지 | 됨 | 같은 Bundle ID·Team으로 서명 | 소스를 바꿔 바이너리 해시가 달라진 재빌드, 다른 워크트리 경로의 빌드 모두 `trusted: true` 유지 |
 | 3 | 모니터 배치 좌표·UUID | 됨 | `NSScreen.screens`, `CGDisplayCreateUUIDFromDisplayID`, `CGDisplayRotation` | 4대 모두 출력. 270° 회전 모니터는 frame이 세로(2160×3840)로 나옴 |
 | 3 | 같은 모델(3280U) 2대 구분 | 됨 | UUID | 두 대의 UUID가 서로 다름 |
@@ -47,6 +47,7 @@
 - 다른 Space에 있는 창은 AX `kAXWindowsAttribute`에 나오지 않는다. 그래서 전체 화면 창을 AX로 올려(`kAXRaiseAction`) 넘어가는 방법은 쓸 수 없다. 전체 화면 창은 스크립트(Finder `close`)로도 닫히지 않는다(-10010).
 - `CGSCopyManagedDisplaySpaces` 등 `CGS*` 함수는 CoreGraphics.tbd에 있어 앱(AppKit 링크)에서는 그대로 링크된다. Foundation만 쓰는 스크립트는 CoreGraphics를 링크하지 않아 링크 오류가 난다.
 - ⌘ 두 번 감지에서 ⌘C·⌘V처럼 ⌘와 함께 누른 다른 키를 거르려면 그 사이의 keyDown도 봐야 한다.
+- `NSEvent.addGlobalMonitorForEvents`를 `App.init`(앱 실행 완료 전)에서 등록하면 앱이 마우스·키 이벤트를 전혀 받지 못한다(창 버튼이 눌리지 않음, 1단계 #8에서 재현). `applicationDidFinishLaunching` 뒤에 등록한다.
 - `Logger`의 `.info` 로그는 메모리에만 남아 금방 지워진다. 나중에 읽어야 하는 실측 로그는 `.notice`로 남긴다.
 - 메뉴 막대의 「모니터 정보 기록」「창 목록 기록」「맨 앞 창 → …」「Space 목록 기록」「Space 전환」은 0단계 확인용이다.
 
