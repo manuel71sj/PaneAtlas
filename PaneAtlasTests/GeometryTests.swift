@@ -36,3 +36,21 @@ struct GeometryTests {
         #expect(abs(vertical.minX - mapped.minX) < 0.001)
     }
 }
+
+/// 반 화면·전체 프레임 계산
+struct DropFrameTests {
+    // 세로 3280U(주 모니터 아님)의 visibleFrame, 전역 왼쪽 위 원점
+    let vertical = CGRect(x: -6000, y: -1374, width: 2160, height: 3810)
+    // ZEUSLAP(주 모니터 아래)
+    let below = CGRect(x: -2560, y: 1326, width: 2560, height: 1570)
+    let window = CGRect(x: -5000, y: 0, width: 800, height: 600)
+
+    @Test func 세로_모니터의_왼쪽_오른쪽_반() {
+        #expect(Geometry.dropFrame(zone: .left, window: window, visible: vertical) == CGRect(x: -6000, y: -1374, width: 1080, height: 3810))
+        #expect(Geometry.dropFrame(zone: .right, window: window, visible: vertical) == CGRect(x: -4920, y: -1374, width: 1080, height: 3810))
+    }
+
+    @Test func 위쪽은_전체() {
+        #expect(Geometry.dropFrame(zone: .top, window: window, visible: below) == below)
+    }
+}

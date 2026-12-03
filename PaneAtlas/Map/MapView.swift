@@ -3,9 +3,11 @@ import SwiftUI
 /// 지도 패널의 내용: 머리줄과 모니터 지도
 struct MapView: View {
     let displays: [Displays.Display]
-    /// 앞에서부터 쌓임 순서
-    let windows: [Windows.Window]
+    /// 앞에서부터 쌓임 순서. 창을 옮기면 다시 읽는다
+    @State var windows: [Windows.Window]
     let spaces: [Spaces.Space]
+    /// 끌고 있는 창과 끈 거리·마우스 위치(지도 좌표)
+    @State private var drag: (id: CGWindowID, translation: CGSize, location: CGPoint)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,12 +34,37 @@ struct MapView: View {
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX, y: rect.minY)
                     }
-                    // 뒤에 있는 창부터 그려 앞 창이 위에 오게 한다
+                    // 뒤에 있는 창부터 그려 앞 창이 위에 오게 한다. 끄는 창은 맨 위에 둔다
                     ForEach(windows.reversed()) { window in
                         let rect = transform.map(window.frame)
+                        let moved = drag?.id == window.id ? drag!.translation : .zero
                         WindowBox(window: window)
                             .frame(width: rect.width, height: rect.height)
+                            .offset(x: rect.minX + moved.width, y: rect.minY + moved.height)
+                            .zIndex(drag?.id == window.id ? 1 : 0)
+                            .gesture(
+                                DragGesture(minimumDistance: 3, coordinateSpace: .named("map"))
+                                    .onChanged { drag = (window.id, $0.translation, $0.location) }
+                                    .onEnded { value in
+                                        if let frame = target(window, value.translation, value.location, transform),
+                                           let moved = Windows.move(window, to: frame),
+                                           let index = windows.firstIndex(where: { $0.id == window.id }) {
+                                            windows[index] = window.with(frame: moved)
+                                        }
+                                        drag = nil
+                                    }
+                            )
+                    }
+                    // 놓을 자리 미리보기
+                    if let drag, let window = windows.first(where: { $0.id == drag.id }),
+                       let frame = target(window, drag.translation, drag.location, transform) {
+                        let rect = transform.map(frame)
+                        RoundedRectangle(cornerRadius: 3)
+                            .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                            .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX, y: rect.minY)
+                            .zIndex(2)
+                            .allowsHitTesting(false)
                     }
                     // 이름표와 타일은 다른 모니터의 창 상자에 가리지 않게 맨 나중에 그린다
                     ForEach(displays, id: \.number) { display in
@@ -50,9 +77,19 @@ struct MapView: View {
                             .offset(x: rect.minX, y: rect.maxY + 6)
                     }
                 }
+                .coordinateSpace(name: "map")
             }
         }
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// 마우스가 놓인 모니터와 띠로 정한 놓을 자리(전역 좌표). 모니터 밖이면 nil
+    private func target(_ window: Windows.Window, _ translation: CGSize, _ location: CGPoint,
+                        _ transform: MapTransform) -> CGRect? {
+        guard let display = displays.first(where: { transform.map($0.frame).contains(location) }) else { return nil }
+        let zone = Geometry.zone(of: location, in: transform.map(display.frame))
+        let dropped = window.frame.offsetBy(dx: translation.width / transform.scale, dy: translation.height / transform.scale)
+        return Geometry.dropFrame(zone: zone, window: dropped, visible: display.visibleFrame)
     }
 }
 

@@ -6,6 +6,41 @@ enum Geometry {
     static func flip(_ rect: CGRect, primaryHeight: CGFloat) -> CGRect {
         CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
     }
+
+    /// 창을 놓은 곳이 지도 모니터의 어느 띠인지. 띠 폭은 지도에서 12pt(써 보고 정함)
+    enum DropZone { case left, right, top, free }
+
+    static func zone(of point: CGPoint, in monitor: CGRect) -> DropZone {
+        let band: CGFloat = 12
+        if point.x < monitor.minX + band { return .left }
+        if point.x > monitor.maxX - band { return .right }
+        if point.y < monitor.minY + band { return .top }
+        return .free
+    }
+
+    /// 놓을 자리. visible: 모니터의 visibleFrame, window: 놓은 자리의 창 프레임(둘 다 전역 왼쪽 위 원점)
+    /// 왼쪽·오른쪽 띠는 반 화면, 위쪽 띠는 전체, 그 밖은 놓은 자리이고 창이 더 크면 모니터에 맞춘다.
+    static func dropFrame(zone: DropZone, window: CGRect, visible: CGRect) -> CGRect {
+        switch zone {
+        case .left:
+            return CGRect(x: visible.minX, y: visible.minY, width: visible.width / 2, height: visible.height)
+        case .right:
+            return CGRect(x: visible.midX, y: visible.minY, width: visible.width / 2, height: visible.height)
+        case .top:
+            return visible
+        case .free:
+            var frame = window
+            if frame.width > visible.width {
+                frame.origin.x = visible.minX
+                frame.size.width = visible.width
+            }
+            if frame.height > visible.height {
+                frame.origin.y = visible.minY
+                frame.size.height = visible.height
+            }
+            return frame
+        }
+    }
 }
 
 /// 모든 모니터를 지도 영역 안에 비율대로 맞추는 축척과 위치

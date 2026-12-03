@@ -553,7 +553,7 @@ dialog.dlg[open]::backdrop { background: color-mix(in srgb, var(--scrim) 60%, tr
   <p class="subtitle">모든 모니터와 데스크탑을 지도 한 장으로 보고 옮기는 macOS 앱, 0~4단계 구현 계획</p>
   <dl class="meta">
     <div><dt>문서번호</dt><dd>—</dd></div>
-    <div><dt>판</dt><dd>0.4</dd></div>
+    <div><dt>판</dt><dd>0.5</dd></div>
     <div><dt>대상</dt><dd>PaneAtlas (macOS)</dd></div>
     <div><dt>일자</dt><dd>2026-12-03</dd></div>
     <div class="status"><dt>상태</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-status"/></svg>검토 중</dd></div>
@@ -782,7 +782,7 @@ dialog.dlg[open]::backdrop { background: color-mix(in srgb, var(--scrim) 60%, tr
         </tr></thead>
         <tbody>
           <tr><th scope="row">수식 키 두 번</th><td>마우스가 있는 모니터에 지도를 연다. 다시 누르거나 Esc·바깥 클릭이면 닫는다</td><td>1</td></tr>
-          <tr><th scope="row">창을 다른 모니터에 놓기</th><td>모니터 안의 상대 위치를 유지해 옮긴다. 창이 더 크면 모니터 크기에 맞춘다</td><td>1</td></tr>
+          <tr><th scope="row">창을 다른 모니터에 놓기</th><td>놓은 자리로 옮긴다. 창이 더 크면 모니터 크기에 맞춘다</td><td>1</td></tr>
           <tr><th scope="row">좌·우 가장자리에 놓기</th><td>그 모니터의 왼쪽·오른쪽 반 화면</td><td>1</td></tr>
           <tr><th scope="row">위쪽 가장자리에 놓기</th><td>그 모니터 전체 채우기(최대화)</td><td>1</td></tr>
           <tr><th scope="row">데스크탑·전체 화면 타일 누르기</th><td>그 모니터를 해당 Space로 전환하고 지도를 닫는다</td><td>1</td></tr>
@@ -900,7 +900,7 @@ dialog.dlg[open]::backdrop { background: color-mix(in srgb, var(--scrim) 60%, tr
         <button type="button" class="btn" data-zoom>확대</button>
       </figcaption>
     </figure>
-    <p><b>놓을 자리.</b> 끄는 동안 마우스가 가장자리 띠에 들어가면 반 화면이나 전체 자리를, 격자를 설정한 모니터에서는 마우스 아래 칸을 점선으로 미리 보여 줍니다. 띠의 폭은 1단계에서 직접 써 보고 정합니다.</p>
+    <p><b>놓을 자리.</b> 끄는 동안 마우스가 가장자리 띠에 들어가면 반 화면이나 전체 자리를, 격자를 설정한 모니터에서는 마우스 아래 칸을 점선으로 미리 보여 줍니다. 띠의 폭은 1단계에서 써 보고 지도에서 12pt로 정했습니다.</p>
 
     <figure class="wf">
       <svg class="chart wf" viewBox="0 0 880 270" role="img" aria-labelledby="cap5">
