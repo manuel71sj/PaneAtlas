@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaneAtlas 구현 계획</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<!--ICONS-->
+
+<div class="toolbar">
+  <span class="toolbar-id">PaneAtlas</span>
+  <button type="button" class="btn" data-print>인쇄</button>
+</div>
+
+<header class="doc-head">
+  <h1>PaneAtlas 구현 계획</h1>
+  <p class="subtitle">모든 모니터와 데스크탑을 지도 한 장으로 보고 옮기는 macOS 앱, 0~4단계 구현 계획</p>
+  <dl class="meta">
+    <div><dt>문서번호</dt><dd>—</dd></div>
+    <div><dt>판</dt><dd>초안</dd></div>
+    <div><dt>대상</dt><dd>PaneAtlas (macOS)</dd></div>
+    <div><dt>일자</dt><dd>2026-12-03</dd></div>
+    <div class="status"><dt>상태</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-status"/></svg>검토 중</dd></div>
+  </dl>
+  <nav class="toc" aria-labelledby="toc-t">
+    <p class="toc-title" id="toc-t">목차</p>
+    <ol>
+      <li><a href="#c1">개요</a></li>
+      <li><a href="#c2">결정 사항과 전제</a></li>
+      <li><a href="#c3">참고 자료에서 가져온 것</a></li>
+      <li><a href="#c4">화면과 조작</a></li>
+      <li><a href="#c5">기술 구성</a></li>
+      <li><a href="#c6">구현 원칙</a></li>
+      <li><a href="#c7">실현 가능성 확인 (0단계)</a></li>
+      <li><a href="#c8">MVP (1단계)</a></li>
+      <li><a href="#c9">완성도 (2단계)</a></li>
+      <li><a href="#c10">차별화 (3단계)</a></li>
+      <li><a href="#c11">확장 (4단계)</a></li>
+      <li><a href="#c12">위험 요소</a></li>
+      <li><a href="#c13">보류 목록과 확인 필요 사항</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main class="num">
+
+  <section class="sec" id="c1">
+    <h2>개요</h2>
+    <p class="lead">PaneAtlas는 단축키 하나로 연결된 모든 모니터를 지도처럼 그리고, 그 위에서 창을 끌어 다른 모니터로 옮기거나 반 화면·전체로 맞추고, 숨은 데스크탑으로 넘어가게 해 주는 macOS 메뉴 막대 앱입니다. 공유 대화가 제안한 Phase 1~4를 그대로 따르되, 그 앞에 비공개 API가 이 Mac에서 실제로 동작하는지 확인하는 0단계를 둡니다. <mark>각 단계는 그 단계의 기능만 만들고, 다음 단계를 위한 계층·옵션·테스트를 미리 넣지 않습니다.</mark></p>
+    <dl class="figs">
+      <div><dt>구현 단계</dt><dd><b>5</b><small>단계(0~4)</small></dd></div>
+      <div><dt>최소 지원 macOS</dt><dd><b>27</b><small>(개인용)</small></dd></div>
+      <div><dt>필요한 권한(예상)</dt><dd><strong>손쉬운 사용, 0단계에서 확인</strong></dd></div>
+    </dl>
+    <figure>
+      <svg class="chart" viewBox="0 0 880 160" role="img" aria-labelledby="cap1">
+        <rect class="fr f" x="0" y="8" width="160" height="52" rx="4"/>
+        <text class="bd" x="80" y="30" text-anchor="middle">0 실현 가능성 확인</text>
+        <text class="sm dim" x="80" y="48" text-anchor="middle">스파이크</text>
+        <line class="ln" x1="160" y1="34" x2="172" y2="34"/><path class="ah" d="M172 29 180 34 172 39Z"/>
+        <rect class="fr a" x="180" y="8" width="160" height="52" rx="4"/>
+        <text class="bd" x="260" y="30" text-anchor="middle">1 MVP</text>
+        <text class="sm dim" x="260" y="48" text-anchor="middle">원문 Phase 1</text>
+        <line class="ln" x1="340" y1="34" x2="352" y2="34"/><path class="ah" d="M352 29 360 34 352 39Z"/>
+        <rect class="fr a" x="360" y="8" width="160" height="52" rx="4"/>
+        <text class="bd" x="440" y="30" text-anchor="middle">2 완성도</text>
+        <text class="sm dim" x="440" y="48" text-anchor="middle">원문 Phase 2</text>
+        <line class="ln" x1="520" y1="34" x2="532" y2="34"/><path class="ah" d="M532 29 540 34 532 39Z"/>
+        <rect class="fr a" x="540" y="8" width="160" height="52" rx="4"/>
+        <text class="bd" x="620" y="30" text-anchor="middle">3 차별화</text>
+        <text class="sm dim" x="620" y="48" text-anchor="middle">원문 Phase 3</text>
+        <line class="ln" x1="700" y1="34" x2="712" y2="34"/><path class="ah" d="M712 29 720 34 712 39Z"/>
+        <rect class="fr a" x="720" y="8" width="160" height="52" rx="4"/>
+        <text class="bd" x="800" y="30" text-anchor="middle">4 확장</text>
+        <text class="sm dim" x="800" y="48" text-anchor="middle">원문 Phase 4</text>
+        <text class="sm" x="8" y="84">· AX로 창 이동</text>
+        <text class="sm" x="8" y="102">· Spaces 열거·전환</text>
+        <text class="sm" x="8" y="120">· ⌘ 두 번 감지</text>
+        <text class="sm" x="188" y="84">· 모니터 지도</text>
+        <text class="sm" x="188" y="102">· 드래그 이동·스냅</text>
+        <text class="sm" x="188" y="120">· 타일 전환·창 검색</text>
+        <text class="sm" x="368" y="84">· 다른 Space로 이동</text>
+        <text class="sm" x="368" y="102">· 스냅 영역·실행 취소</text>
+        <text class="sm" x="368" y="120">· 모니터 탈착 대응</text>
+        <text class="sm" x="548" y="84">· 레이아웃 저장·복원</text>
+        <text class="sm" x="548" y="102">· 앱별 배치 규칙</text>
+        <text class="sm" x="548" y="120">· 워크스페이스·창 그룹</text>
+        <text class="sm" x="728" y="84">· URL Scheme·CLI</text>
+        <text class="sm" x="728" y="102">· Raycast·단축어</text>
+        <text class="sm" x="728" y="120">· 자동화 규칙·타일링</text>
+        <rect class="fr f" x="0" y="138" width="12" height="12" rx="2"/><text class="sm" x="18" y="148">확인 단계(만든 코드는 1단계에서 이어 씀)</text>
+        <rect class="fr a" x="330" y="138" width="12" height="12" rx="2"/><text class="sm" x="348" y="148">구현 단계(끝날 때마다 실제 모니터로 수동 확인)</text>
+      </svg>
+      <figcaption>
+        <p id="cap1">그림 1 단계별 로드맵</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="c2">
+    <h2>결정 사항과 전제</h2>
+    <p>계획을 쓰기 전에 사용자에게 확인한 내용과, 이 Mac에서 직접 확인한 개발 환경입니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <caption>표 1 확정한 결정 사항</caption>
+        <thead><tr>
+          <th scope="col">항목</th>
+          <th scope="col">결정</th>
+          <th scope="col">계획에 미치는 영향</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">앱 이름</th><td>PaneAtlas</td><td>Bundle ID는 공유 대화가 제안한 <code>com.paneatlas.mac</code>을 씁니다</td></tr>
+          <tr><th scope="row">계획 범위</th><td>Phase 4까지 순서대로 모두</td><td>0단계를 앞에 두고 1~4단계를 원문 Phase 1~4에 맞춥니다</td></tr>
+          <tr><th scope="row">비공개 API</th><td>허용</td><td>SkyLight(CGS) 함수로 Spaces와 전체 화면 앱을 읽습니다. App Store에는 낼 수 없습니다</td></tr>
+          <tr><th scope="row">용도</th><td>우선 개인용</td><td>로컬 빌드만 합니다. 공증·DMG·자동 업데이트는 계획에서 뺍니다</td></tr>
+          <tr><th scope="row">앱 화면 언어</th><td>한국어만</td><td>문구를 코드에 한국어로 바로 씁니다. 다국어 리소스(String Catalog)는 만들지 않습니다</td></tr>
+          <tr><th scope="row">창 표시</th><td>앱 아이콘 + 창 제목</td><td>화면 기록 권한과 ScreenCaptureKit을 쓰지 않습니다. 원문 Phase 2의 「실시간 미리보기」는 보류합니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <caption>표 2 개발·확인 환경 (2026-12-03 확인)</caption>
+        <thead><tr>
+          <th scope="col">항목</th>
+          <th scope="col">값</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">macOS</th><td>27.2.1</td></tr>
+          <tr><th scope="row">Xcode / Swift</th><td>Xcode 27.2 / Swift 6.4.2</td></tr>
+          <tr><th scope="row">칩</th><td>Apple M5</td></tr>
+          <tr><th scope="row">모니터</th><td>4대: 내장 2880×1864, 3280U 3840×2160(가로), 3280U 2160×3840(세로, 270° 회전), ZEUSLAP 2560×1600</td></tr>
+          <tr><th scope="row">코드 서명</th><td>Apple Development 인증서 1개</td></tr>
+          <tr><th scope="row">프로젝트 생성 도구</th><td>xcodegen 설치됨</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="note note-info">
+      <p class="note-title"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>참고</p>
+      <p>임시(ad-hoc) 서명으로 빌드하면 빌드할 때마다 서명이 바뀌어 손쉬운 사용 권한을 다시 줘야 합니다. 개인용이라도 Apple Development 인증서로 서명합니다.</p>
+    </aside>
+    <p><b>Spaces 설정 전제.</b> 「디스플레이마다 별도의 Spaces 사용」이 켜져 있어야 모니터별 데스크탑을 그릴 수 있습니다. 이 Mac은 해당 설정값이 기본값(켜짐)으로 보이며, 0단계에서 실제로 확인합니다.</p>
+  </section>
+
+  <section class="sec" id="c3">
+    <h2>참고 자료에서 가져온 것</h2>
+    <p>근거 자료는 두 가지입니다. 하나는 공유 대화로, DeskMap 벤치마킹, 오픈소스 비교, 로드맵, 이름 추천이 담겨 있습니다. 다른 하나는 DeskMap 소개 페이지입니다. 공유 대화에 나온 GitHub 별 개수·라이선스·도메인 조회 결과는 대화 속 AI의 주장이며 이 문서에서는 다시 확인하지 않았습니다.</p>
+    <h3>DeskMap에서 가져오는 동작</h3>
+    <ul>
+      <li><b>호출.</b> ⌘를 두 번 누르면 「눈앞의 모니터」에 모든 모니터 지도가 열립니다. 설정에서 ⌘·⌥·⌃·⇧ 두 번 누르기 중에 고르거나 키 조합을 직접 지정합니다. PaneAtlas는 「눈앞의 모니터」를 마우스가 있는 모니터로 정하고, 키 조합 직접 지정은 보류합니다.</li>
+      <li><b>지도.</b> 모니터마다 창을 그리고, 모니터 아래에 그 모니터의 다른 데스크탑과 전체 화면 앱을 타일로 놓습니다. 전체 화면 앱 타일은 보라색입니다.</li>
+      <li><b>끌어 놓기.</b> 창을 다른 모니터에 놓으면 옮겨지고, 왼쪽·오른쪽 가장자리에 놓으면 반 화면, 위쪽에 놓으면 전체를 채웁니다.</li>
+      <li><b>데스크탑 전환.</b> 데스크탑 타일을 누르면 그 모니터가 macOS 기본 애니메이션으로 넘어갑니다.</li>
+      <li><b>앱 창 가져오기.</b> 아래 줄의 앱을 끌어 그 앱의 창을 가져옵니다(2단계).</li>
+    </ul>
+    <h3>오픈소스 참고처</h3>
+    <div class="tbl-wrap">
+      <table>
+        <caption class="sr">기능별 오픈소스 참고처</caption>
+        <thead><tr>
+          <th scope="col">참고할 부분</th>
+          <th scope="col">프로젝트</th>
+          <th scope="col">라이선스(대화 기준)</th>
+          <th scope="col">쓰는 방법</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">AX 창 이동·스냅 계산</th><td>Rectangle</td><td>MIT</td><td>코드 참고 가능</td></tr>
+          <tr><th scope="row">Spaces 열거·창의 Space 이동</th><td>WhichSpace, Paneru, yabai</td><td>MIT</td><td>SkyLight 함수 시그니처 참고</td></tr>
+          <tr><th scope="row">전체 개요 화면·작업환경 복원</th><td>Bower</td><td>MIT</td><td>구조 참고</td></tr>
+          <tr><th scope="row">다른 Space의 창 찾기</th><td>AltTab</td><td>GPL-3.0</td><td>기법만 참고, 코드 복사 안 함</td></tr>
+          <tr><th scope="row">개요·검색 UX</th><td>OmniWM, DockDoor</td><td>GPL-2.0 / GPL-3.0</td><td>화면 동작만 참고</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>라이선스.</b> 코드를 가져오기 전에 각 저장소의 LICENSE 파일을 직접 확인합니다. 위 표의 라이선스는 공유 대화에 나온 값입니다.</p>
+  </section>
+
+  <section class="sec" id="c4">
+    <h2>화면과 조작</h2>
+    <p>지도 패널 하나가 앱의 전부입니다. 설정 창과 메뉴 막대 메뉴는 보조로만 둡니다.</p>
+    <figure class="wf">
+      <svg class="chart wf" viewBox="0 0 880 320" role="img" aria-labelledby="cap2">
+        <rect class="fr" x="0" y="0" width="880" height="320" rx="6"/>
+        <rect class="pn" x="0" y="0" width="880" height="34"/>
+        <text class="bd" x="16" y="22">PaneAtlas</text>
+        <rect class="ghost" x="556" y="6" width="224" height="22" rx="4"/>
+        <text class="dim sm" x="568" y="21">창 검색 (입력하면 바로 찾기)</text>
+        <rect class="tag" x="792" y="9" width="72" height="16" rx="8"/><text class="dim sm" x="828" y="21" text-anchor="middle">Esc 닫기</text>
+
+        <text class="dim sm" x="24" y="104">모니터 1 · 내장</text>
+        <rect class="fr" x="24" y="110" width="180" height="117" rx="3"/>
+        <rect class="pn" x="34" y="120" width="110" height="58" rx="3"/>
+        <rect class="tag-on" x="40" y="126" width="10" height="10" rx="2"/><text class="sm" x="56" y="135">메모</text>
+        <rect class="pn" x="92" y="160" width="104" height="58" rx="3"/>
+        <rect class="tag-on" x="98" y="166" width="10" height="10" rx="2"/><text class="sm" x="114" y="175">터미널</text>
+
+        <text class="dim sm" x="220" y="64">모니터 2 · 4K 가로</text>
+        <rect class="fr" x="220" y="70" width="280" height="158" rx="3"/>
+        <rect class="pn" x="232" y="82" width="170" height="100" rx="3"/>
+        <rect class="tag-on" x="238" y="88" width="10" height="10" rx="2"/><text class="sm" x="254" y="97">Xcode</text>
+        <rect class="pn" x="330" y="130" width="150" height="86" rx="3"/>
+        <rect class="hot" x="330" y="130" width="150" height="86" rx="3"/>
+        <rect class="tag-on" x="336" y="136" width="10" height="10" rx="2"/><text class="sm" x="352" y="145">Safari</text>
+        <circle class="no" cx="330" cy="130" r="10"/><text class="no-t" x="330" y="134">1</text>
+
+        <text class="dim sm" x="516" y="50">모니터 3 · 세로</text>
+        <rect class="fr" x="516" y="56" width="110" height="196" rx="3"/>
+        <rect class="pn" x="524" y="66" width="94" height="90" rx="3"/>
+        <rect class="tag-on" x="530" y="72" width="10" height="10" rx="2"/><text class="sm" x="546" y="81">Slack</text>
+
+        <text class="dim sm" x="642" y="84">모니터 4</text>
+        <rect class="fr" x="642" y="90" width="200" height="125" rx="3"/>
+        <rect class="later" x="646" y="94" width="96" height="117" rx="3"/>
+        <text class="dim sm" x="694" y="156" text-anchor="middle">왼쪽 반 화면</text>
+        <circle class="no" cx="646" cy="94" r="10"/><text class="no-t" x="646" y="98">2</text>
+
+        <rect class="tag-on" x="24" y="237" width="40" height="20" rx="4"/><text class="inv sm" x="44" y="251" text-anchor="middle">1</text>
+        <rect class="tag" x="70" y="237" width="40" height="20" rx="4"/><text class="dim sm" x="90" y="251" text-anchor="middle">2</text>
+        <rect class="fr c" x="116" y="237" width="64" height="20" rx="4"/><text class="sm" x="148" y="251" text-anchor="middle">전체 화면</text>
+        <rect class="tag-on" x="220" y="238" width="40" height="20" rx="4"/><text class="inv sm" x="240" y="252" text-anchor="middle">1</text>
+        <rect class="tag" x="266" y="238" width="40" height="20" rx="4"/><text class="dim sm" x="286" y="252" text-anchor="middle">2</text>
+        <rect class="tag" x="312" y="238" width="40" height="20" rx="4"/><text class="dim sm" x="332" y="252" text-anchor="middle">3</text>
+        <rect class="tag-on" x="516" y="262" width="40" height="20" rx="4"/><text class="inv sm" x="536" y="276" text-anchor="middle">1</text>
+        <rect class="fr c" x="562" y="262" width="64" height="20" rx="4"/><text class="sm" x="594" y="276" text-anchor="middle">전체 화면</text>
+        <rect class="tag-on" x="642" y="225" width="40" height="20" rx="4"/><text class="inv sm" x="662" y="239" text-anchor="middle">1</text>
+        <rect class="tag" x="688" y="225" width="40" height="20" rx="4"/><text class="dim sm" x="708" y="239" text-anchor="middle">2</text>
+
+        <rect class="tag-on" x="24" y="298" width="24" height="14" rx="4"/><text class="sm" x="54" y="309">현재 데스크탑</text>
+        <rect class="tag" x="150" y="298" width="24" height="14" rx="4"/><text class="sm" x="180" y="309">다른 데스크탑(누르면 전환)</text>
+        <rect class="fr c" x="350" y="298" width="24" height="14" rx="4"/><text class="sm" x="380" y="309">전체 화면 앱</text>
+        <rect class="later" x="470" y="298" width="24" height="14" rx="3"/><text class="sm" x="500" y="309">놓을 자리 미리보기</text>
+      </svg>
+      <figcaption>
+        <p id="cap2">그림 2 지도 패널 시안 (① Safari 창을 끌어 ② 모니터 4 왼쪽 가장자리에 놓으면 반 화면)</p>
+        <button type="button" class="btn" data-zoom>확대</button>
+      </figcaption>
+    </figure>
+    <div class="tbl-wrap">
+      <table>
+        <caption>표 3 조작과 도입 단계</caption>
+        <thead><tr>
+          <th scope="col">조작</th>
+          <th scope="col">동작</th>
+          <th scope="col">단계</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">수식 키 두 번</th><td>마우스가 있는 모니터에 지도를 연다. 다시 누르거나 Esc·바깥 클릭이면 닫는다</td><td>1</td></tr>
+          <tr><th scope="row">창을 다른 모니터에 놓기</th><td>모니터 안의 상대 위치를 유지해 옮긴다. 창이 더 크면 모니터 크기에 맞춘다</td><td>1</td></tr>
+          <tr><th scope="row">좌·우 가장자리에 놓기</th><td>그 모니터의 왼쪽·오른쪽 반 화면</td><td>1</td></tr>
+          <tr><th scope="row">위쪽 가장자리에 놓기</th><td>그 모니터 전체 채우기(최대화)</td><td>1</td></tr>
+          <tr><th scope="row">데스크탑·전체 화면 타일 누르기</th><td>그 모니터를 해당 Space로 전환하고 지도를 닫는다</td><td>1</td></tr>
+          <tr><th scope="row">글자 입력</th><td>앱 이름·창 제목이 맞는 창을 강조. Enter로 그 창을 앞으로 가져오고 지도를 닫는다</td><td>1</td></tr>
+          <tr><th scope="row">창을 데스크탑 타일에 놓기</th><td>그 창을 해당 Space로 옮긴다(0단계 결과가 되면)</td><td>2</td></tr>
+          <tr><th scope="row">아래 앱 줄에서 앱 끌기</th><td>그 앱의 창을 놓은 모니터로 모은다</td><td>2</td></tr>
+          <tr><th scope="row">⌘Z</th><td>지도에서 한 마지막 이동을 되돌린다</td><td>2</td></tr>
+          <tr><th scope="row">⇧ 누르고 여러 창 선택</th><td>선택한 창을 함께 옮긴다</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="c5">
+    <h2>기술 구성</h2>
+    <p>Swift와 SwiftUI로 만들고, 창과 패널 제어에만 AppKit을 씁니다. 외부 Swift 패키지는 쓰지 않습니다. 단축키 감지와 SkyLight 호출 모두 시스템 프레임워크로 충분하기 때문입니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <caption>표 4 기능별 macOS 수단</caption>
+        <thead><tr>
+          <th scope="col">기능</th>
+          <th scope="col">수단</th>
+          <th scope="col">공개 여부</th>
+          <th scope="col">확인 단계</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">디스플레이 배치·식별</th><td><code>NSScreen</code>, <code>CGDisplayCreateUUIDFromDisplayID</code></td><td>공개</td><td>0</td></tr>
+          <tr><th scope="row">현재 Space의 창 목록·쌓임 순서</th><td><code>CGWindowListCopyWindowInfo</code></td><td>공개</td><td>0</td></tr>
+          <tr><th scope="row">창 위치·크기 변경</th><td><code>AXUIElement</code>의 <code>kAXPositionAttribute</code>·<code>kAXSizeAttribute</code></td><td>공개(손쉬운 사용 권한)</td><td>0</td></tr>
+          <tr><th scope="row">AX 창과 CGWindowID 연결</th><td><code>_AXUIElementGetWindow</code></td><td>비공개</td><td>0</td></tr>
+          <tr><th scope="row">모니터별 Spaces·현재 Space·전체 화면 구분</th><td><code>CGSCopyManagedDisplaySpaces</code></td><td>비공개</td><td>0</td></tr>
+          <tr><th scope="row">Space 전환(기본 애니메이션)</th><td>후보: 「데스크탑 n으로 전환」 단축키 이벤트 합성, 전체 화면 앱은 앱 활성화</td><td>공개(조건부)</td><td>0 · 확인 필요</td></tr>
+          <tr><th scope="row">창을 다른 Space로 이동</th><td>후보: SkyLight 이동 함수, 창을 붙잡은 채 Space 전환</td><td>비공개</td><td>0에서 가능 여부, 2에서 구현 · 확인 필요</td></tr>
+          <tr><th scope="row">수식 키 두 번 감지</th><td><code>NSEvent.addGlobalMonitorForEvents(.flagsChanged)</code></td><td>공개</td><td>0</td></tr>
+          <tr><th scope="row">모니터 연결·해제 감지</th><td><code>NSApplication.didChangeScreenParametersNotification</code></td><td>공개</td><td>2</td></tr>
+          <tr><th scope="row">앱 실행 감지</th><td><code>NSWorkspace.didLaunchApplicationNotification</code></td><td>공개</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="note note-caution">
+      <p class="note-title"><svg class="ic" aria-hidden="true"><use href="#i-caution"/></svg>주의</p>
+      <p>비공개 함수는 브리징 헤더 없이 <code>@_silgen_name</code>으로 선언해 <code>System/SkyLight.swift</code> 한 파일에만 둡니다. macOS가 업데이트되어 깨지면 이 파일만 보면 됩니다.</p>
+    </aside>
+    <p><b>앱 형태.</b> Dock 아이콘 없는 메뉴 막대 앱(<code>LSUIElement</code>)입니다. 샌드박스는 끕니다. 비공개 API와 다른 앱 창 제어가 샌드박스 안에서는 동작하지 않기 때문입니다. 지도는 테두리 없는 <code>NSPanel</code>이고, 모든 Space와 전체 화면 앱 위에 뜨도록 합니다.</p>
+    <p><b>프로젝트 파일.</b> <code>project.yml</code>(xcodegen)만 커밋하고 <code>.xcodeproj</code>는 생성물로 무시합니다. 에이전트와 사람이 같은 텍스트 파일로 설정을 고칠 수 있습니다.</p>
+    <p><b>저장.</b> 설정은 <code>UserDefaults</code>에, 3단계의 레이아웃·규칙은 <code>~/Library/Application Support/PaneAtlas/</code> 아래 JSON 파일에 둡니다. 데이터베이스는 쓰지 않습니다.</p>
+    <p>1단계를 마쳤을 때의 파일 구성입니다. 파일은 기능이 생길 때 추가합니다.</p>
+    <pre class="code" tabindex="0" translate="no"><code>PaneAtlas/
+  project.yml
+  PaneAtlas/
+    App/      PaneAtlasApp.swift  MenuBar.swift  Hotkey.swift  Permission.swift
+    System/   Displays.swift  Windows.swift  Spaces.swift  SkyLight.swift
+    Map/      MapPanel.swift  MapView.swift  Geometry.swift
+  PaneAtlasTests/
+    GeometryTests.swift</code></pre>
+  </section>
+
+  <section class="sec" id="c6">
+    <h2>구현 원칙</h2>
+    <p class="lead"><mark>확인된 요구(사용자 요청, 재현된 결함)가 생기기 전에는 추상화·설정·폴백·확장 지점을 만들지 않습니다.</mark></p>
+    <ul>
+      <li><b>계층을 미리 만들지 않음.</b> 공유 대화의 「Workspace Coordinator + Space·Window·Layout·Preview Engine + 호환성 계층」 구조는 쓰지 않습니다. 지도가 읽는 함수와 창을 옮기는 함수가 있으면 충분합니다. 같은 코드가 세 곳에서 반복될 때 묶습니다.</li>
+      <li><b>OS 버전 분기 없음.</b> 최소 지원이 macOS 27이므로 버전별 호환 코드를 넣지 않습니다. 다른 버전이 필요해지면 그때 추가합니다.</li>
+      <li><b>자동 테스트는 순수 계산만.</b> 좌표 변환(AX의 왼쪽 위 원점과 NSScreen의 왼쪽 아래 원점), 지도 축척, 스냅·영역 계산, 레이아웃 매칭, URL 해석처럼 입력과 출력이 정해진 함수만 테스트합니다. UI 테스트와 시스템 API 목(mock)은 만들지 않습니다.</li>
+      <li><b>단계 끝은 실제 모니터로 확인.</b> 각 단계의 「완료 확인」 항목을 모니터 4대에서 직접 해 봅니다. 통과하면 다음 단계로 넘어갑니다.</li>
+      <li><b>「하지 않는 것」을 지킴.</b> 각 단계 끝의 「하지 않는 것」 목록은 그 단계의 범위 밖입니다. 하고 싶어지면 13장 보류 목록에 옮기고 사용자와 정합니다.</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c7">
+    <h2>실현 가능성 확인 (0단계)</h2>
+    <p class="lead">비공개 API와 손쉬운 사용 기능이 macOS 27.2.1과 모니터 4대에서 실제로 되는지 먼저 확인합니다. 이 결과로 1~2단계의 범위를 확정합니다.</p>
+    <h3>할 일</h3>
+    <ol class="steps">
+      <li><code>project.yml</code>로 메뉴 막대 앱 뼈대를 만든다(macOS 27, 샌드박스 끔, Apple Development 서명, <code>com.paneatlas.mac</code>)</li>
+      <li>손쉬운 사용 권한을 요청하고, 다시 빌드한 뒤에도 권한이 유지되는지 본다</li>
+      <li>모니터 4대의 배치 좌표와 UUID를 출력한다(세로 모니터 포함). 같은 모델(3280U) 2대의 UUID가 서로 다른지, 뽑았다 꽂거나 포트를 바꿔도 유지되는지 본다</li>
+      <li>현재 Space의 창을 CGWindowList로 읽고, AX 창과 CGWindowID를 연결한다</li>
+      <li>AX로 창 하나를 다른 모니터로 옮기고, 반 화면·전체로 맞춰 본다</li>
+      <li><code>CGSCopyManagedDisplaySpaces</code>로 모니터별 Space 목록, 현재 Space, 전체 화면 Space와 그 앱을 읽는다</li>
+      <li>Space 전환 후보를 시도해 기본 애니메이션으로 넘어가는 방법을 찾고, 그때 요구되는 권한을 기록한다</li>
+      <li>창을 다른 Space로 옮기는 후보를 시도해 가능 여부만 기록한다</li>
+      <li>⌘ 두 번 누르기를 전역으로 감지하고, 손쉬운 사용 외에 입력 모니터링 같은 권한이 요구되는지 기록한다</li>
+    </ol>
+    <h3>산출물</h3>
+    <ul>
+      <li><code>docs/spike-results.md</code>: 위 항목별로 됨·안 됨·조건부와 쓴 함수를 적은 표</li>
+      <li>1단계에서 이어 쓸 앱 뼈대와 <code>System/</code> 파일들</li>
+    </ul>
+    <h3>판정</h3>
+    <ul>
+      <li><b>6·7번이 안 되면.</b> 데스크탑 타일과 전환을 1단계에서 빼고 범위를 사용자와 다시 정합니다.</li>
+      <li><b>8번이 안 되면.</b> 2단계의 「다른 Space로 이동」을 보류 목록으로 옮깁니다.</li>
+      <li><b>같은 모델 모니터를 UUID로 구분할 수 없으면.</b> 3단계 자동 복원의 모니터 식별 방법을 다시 정합니다.</li>
+    </ul>
+    <h3>하지 않는 것</h3>
+    <ul>
+      <li>지도 UI, 설정 화면, 자동 테스트</li>
+      <li>실패한 방법을 우회하는 대체 경로 여러 개를 미리 만드는 것</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c8">
+    <h2>MVP (1단계)</h2>
+    <p class="lead">DeskMap 소개 페이지에 나온 동작을 만들되, 앱 창 가져오기는 2단계로 미루고 키 조합 직접 지정은 보류합니다. 원문 Phase 1(전체 모니터 지도, 드래그 이동·스냅, 네이티브 Spaces 전환, 검색·단축키)에 해당합니다.</p>
+    <h3>만드는 것</h3>
+    <ul>
+      <li><b>메뉴 막대.</b> 권한 상태, 설정, 종료 세 항목만 둡니다.</li>
+      <li><b>권한 안내.</b> 손쉬운 사용 권한이 없으면 안내 창과 「시스템 설정 열기」 버튼을 보여 줍니다.</li>
+      <li><b>호출.</b> 수식 키 두 번(기본 ⌘)으로 마우스가 있는 모니터에 지도를 엽니다. 설정에서 ⌘·⌥·⌃·⇧ 중 하나를 고릅니다.</li>
+      <li><b>지도.</b> 실제 배치 비율대로 모니터를 그리고, 현재 Space의 창을 쌓임 순서대로 아이콘·제목 상자로 그립니다. 모니터 아래에는 Space 타일 줄을 둡니다. 지도는 열 때마다 새로 읽습니다.</li>
+      <li><b>끌어 놓기.</b> 다른 모니터로 이동, 좌·우 가장자리 반 화면, 위쪽 전체 채우기를 넣습니다. 끄는 동안 놓을 자리를 표시합니다.</li>
+      <li><b>타일 전환.</b> 데스크탑·전체 화면 타일을 누르면 0단계에서 정한 방법으로 전환합니다.</li>
+      <li><b>검색.</b> 지도가 열린 상태에서 글자를 입력하면 앱 이름·창 제목으로 현재 Space의 창을 찾고, Enter로 그 창을 앞으로 가져옵니다.</li>
+    </ul>
+    <h3>자동 테스트</h3>
+    <p><code>Geometry.swift</code>의 좌표 변환, 지도 축척, 반 화면·전체 프레임 계산만 테스트합니다. 세로 모니터와 주 모니터가 아닌 모니터를 입력에 넣습니다.</p>
+    <h3>완료 확인</h3>
+    <ul>
+      <li>모니터 4대에서 ⌘ 두 번으로 지도가 열리고, 배치가 시스템 설정의 디스플레이 배치와 같다</li>
+      <li>창을 세로 모니터로 옮기고 반 화면·전체로 맞출 수 있다</li>
+      <li>데스크탑 타일과 전체 화면 타일을 누르면 그 모니터만 넘어간다</li>
+      <li>검색어를 입력하고 Enter를 누르면 그 창이 앞으로 온다</li>
+    </ul>
+    <h3>하지 않는 것</h3>
+    <ul>
+      <li>다른 Space에 있는 창의 내용 표시, 썸네일</li>
+      <li>임의 키 조합 단축키(수식 키 두 번만 지원)</li>
+      <li>지도가 열린 동안의 실시간 갱신, 실행 취소, 레이아웃 저장</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c9">
+    <h2>완성도 (2단계)</h2>
+    <p class="lead">원문 Phase 2(다른 Spaces로 창 이동, 커스텀 스냅 영역, 실행 취소·모니터 탈착 대응)를 만듭니다. 「실시간 미리보기」는 창 표시를 아이콘·제목으로 정했으므로 넣지 않습니다.</p>
+    <h3>만드는 것</h3>
+    <ul>
+      <li><b>다른 Space로 이동.</b> 창을 데스크탑 타일에 놓으면 그 Space로 옮깁니다. 0단계에서 안 된다고 나오면 이 항목은 빠집니다.</li>
+      <li><b>앱 창 가져오기.</b> 지도 아래에 실행 중인 앱 줄을 두고, 앱을 모니터에 놓으면 그 앱의 현재 Space 창을 그 모니터로 모읍니다.</li>
+      <li><b>스냅 영역.</b> 1/3·2/3·1/4 영역을 더하고, 모니터마다 격자(가로 칸 × 세로 칸)를 설정할 수 있게 합니다. 끄는 동안 놓을 영역을 보여 줍니다.</li>
+      <li><b>실행 취소.</b> 지도에서 한 이동을 앱이 켜져 있는 동안 메모리에 쌓아 두고, ⌘Z로 마지막 것부터 되돌립니다.</li>
+      <li><b>모니터 탈착.</b> 지도가 열려 있을 때 모니터가 연결·해제되면 지도를 다시 그립니다.</li>
+      <li><b>이동 실패.</b> 앱이 크기 변경을 거부하면(최소 크기 등) 실제 적용된 위치를 다시 읽어 지도에 반영하고 짧게 표시합니다.</li>
+    </ul>
+    <h3>자동 테스트</h3>
+    <p>격자·분수 영역 계산만 추가합니다.</p>
+    <h3>완료 확인</h3>
+    <ul>
+      <li>창을 다른 모니터의 데스크탑 2 타일에 놓으면 그 Space로 간다</li>
+      <li>세로 모니터에 1×3 격자를 설정하고 가운데 칸에 놓을 수 있다</li>
+      <li>⌘Z 세 번이면 세 번의 이동이 차례로 되돌아간다</li>
+      <li>지도를 연 채 외부 모니터 하나를 뽑아도 앱이 멈추지 않고 지도가 다시 그려진다</li>
+    </ul>
+    <h3>하지 않는 것</h3>
+    <ul>
+      <li>썸네일, 실행 취소 기록을 디스크에 저장하는 것</li>
+      <li>키보드만으로 지도 탐색, 최소화·숨겨진 창 표시(보류 목록)</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c10">
+    <h2>차별화 (3단계)</h2>
+    <p class="lead">원문 Phase 3(프로젝트별 워크스페이스, 레이아웃 저장·자동 복원, 앱별 배치 규칙, 창 그룹 관리)를 만듭니다.</p>
+    <aside class="note note-caution">
+      <p class="note-title"><svg class="ic" aria-hidden="true"><use href="#i-caution"/></svg>주의</p>
+      <p>다른 Space에 있는 창은 손쉬운 사용 API로 바로 잡히지 않을 수 있습니다. 처음에는 현재 보이는 Space의 창만 저장·복원하고, 다른 Space까지 넓힐지는 0·2단계 결과를 보고 정합니다.</p>
+    </aside>
+    <h3>만드는 것</h3>
+    <ul>
+      <li><b>레이아웃 저장·복원.</b> 창마다 앱 bundle ID, 창 제목, 모니터 UUID, 위치·크기를 이름 붙여 JSON으로 저장합니다. 복원할 때는 bundle ID와 제목이 같은 창을 먼저 맞추고, 남은 창은 같은 앱 안에서 순서대로 맞춥니다.</li>
+      <li><b>자동 복원.</b> 저장할 때 모니터 구성(UUID 집합)을 함께 기록합니다. 모니터 구성이 바뀌었을 때 같은 구성의 레이아웃에 「자동 복원」이 켜져 있으면 적용합니다.</li>
+      <li><b>앱별 배치 규칙.</b> bundle ID마다 모니터와 영역을 정해 두면, 앱이 실행될 때 첫 창을 그 자리에 놓습니다.</li>
+      <li><b>워크스페이스.</b> 이름 + 레이아웃 + 실행할 앱 목록입니다. 전환하면 앱을 실행한 뒤 레이아웃을 적용합니다.</li>
+      <li><b>창 그룹.</b> 지도에서 ⇧로 여러 창을 골라 함께 옮깁니다. 묶음을 오래 두고 쓰는 것은 워크스페이스가 맡습니다.</li>
+    </ul>
+    <h3>자동 테스트</h3>
+    <p>레이아웃의 창 매칭 함수만 테스트합니다(같은 앱 창이 여러 개, 제목이 바뀐 창, 사라진 모니터).</p>
+    <h3>완료 확인</h3>
+    <ul>
+      <li>모니터 4대 상태로 저장하고, 외부 모니터를 모두 뺐다가 다시 꽂으면 자동으로 원래 배치가 된다</li>
+      <li>규칙을 정한 앱을 실행하면 정한 모니터의 정한 영역에 열린다</li>
+      <li>워크스페이스를 전환하면 꺼져 있던 앱이 켜지고 배치가 맞춰진다</li>
+    </ul>
+    <h3>하지 않는 것</h3>
+    <ul>
+      <li>설정 가져오기·내보내기, 동기화</li>
+      <li>창 탭 묶기 같은 창 그룹의 추가 기능</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c11">
+    <h2>확장 (4단계)</h2>
+    <p class="lead">원문 Phase 4(CLI·AppleScript, Raycast, URL Scheme, 사용자 정의 자동화·선택적 타일링)를 만듭니다. 바깥에서 들어오는 입구는 URL Scheme 하나로 두고, 나머지는 모두 그 URL을 부릅니다.</p>
+    <h3>만드는 것</h3>
+    <ul>
+      <li><b>URL Scheme.</b> <code>paneatlas://</code>로 지도 열기, 레이아웃 적용, 워크스페이스 전환, 타일링을 부릅니다.</li>
+      <li><b>CLI.</b> <code>open "paneatlas://…"</code>를 부르는 셸 스크립트 <code>paneatlas</code> 하나입니다. 별도 실행 파일은 만들지 않습니다.</li>
+      <li><b>AppleScript·단축어.</b> <code>open location</code>과 단축어의 「URL 열기」로 같은 URL을 부릅니다. 스크립팅 사전(sdef)과 App Intents는 만들지 않습니다.</li>
+      <li><b>Raycast.</b> 위 셸 스크립트를 Raycast Script Command로 등록합니다. Raycast 확장(TypeScript)은 만들지 않습니다.</li>
+      <li><b>자동화 규칙.</b> 트리거(앱 실행, 모니터 구성 변경) → 동작(레이아웃 적용, 워크스페이스 전환)을 JSON 파일로 적습니다. 편집 화면은 필요해지면 만듭니다.</li>
+      <li><b>선택적 타일링.</b> 「이 모니터의 창을 격자로 정리」 명령을 지도·단축키·URL에서 한 번씩 실행합니다. 늘 켜져 있는 자동 타일링은 만들지 않습니다.</li>
+    </ul>
+    <pre class="code" tabindex="0" translate="no"><code>paneatlas://open
+paneatlas://layout/apply?name=<span class="s">desk-4</span>
+paneatlas://workspace/switch?name=<span class="s">coding</span>
+paneatlas://tile?display=<span class="s">current</span></code></pre>
+    <h3>자동 테스트</h3>
+    <p>URL 해석과 타일링 격자 계산만 테스트합니다.</p>
+    <h3>완료 확인</h3>
+    <ul>
+      <li>터미널에서 <code>paneatlas layout apply desk-4</code>가 동작한다</li>
+      <li>Raycast와 단축어에서 같은 동작을 부를 수 있다</li>
+      <li>규칙 파일에 적은 트리거가 일어나면 정한 동작이 실행된다</li>
+    </ul>
+    <h3>하지 않는 것</h3>
+    <ul>
+      <li>창 상태 이벤트 구독 API, 스크립팅 사전, Raycast 확장</li>
+      <li>상시 자동 타일링 모드</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="c12">
+    <h2>위험 요소</h2>
+    <div class="tbl-wrap">
+      <table>
+        <caption class="sr">위험 요소와 대응</caption>
+        <thead><tr>
+          <th scope="col">위험</th>
+          <th scope="col">영향</th>
+          <th scope="col">대응</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">macOS 업데이트로 SkyLight 함수가 바뀜</th><td>Spaces 타일·전환·Space 이동이 멈춤</td><td>비공개 호출을 <code>SkyLight.swift</code> 한 파일에 모음. 깨지면 그때 고침</td></tr>
+          <tr><th scope="row">창을 다른 Space로 옮기는 것이 OS에서 막힘</th><td>2단계 핵심 항목 하나가 빠짐</td><td>0단계에서 가능 여부를 먼저 확인하고, 안 되면 보류 목록으로</td></tr>
+          <tr><th scope="row">기본 애니메이션 전환 방법이 없음</th><td>타일 전환이 애니메이션 없이 되거나 설정이 필요함</td><td>「데스크탑 n으로 전환」 단축키를 켜야 하면 첫 실행 안내에 적음</td></tr>
+          <tr><th scope="row">일부 앱이 AX 이동·크기 변경을 거부</th><td>스냅이 어긋남</td><td>2단계의 이동 실패 처리(실제 위치를 다시 읽어 반영)</td></tr>
+          <tr><th scope="row">다시 빌드할 때마다 권한 초기화</th><td>개발 속도 저하</td><td>Apple Development 인증서로 서명</td></tr>
+          <tr><th scope="row">「디스플레이마다 별도의 Spaces」가 꺼진 환경</th><td>모니터별 타일 줄이 의미 없어짐</td><td>개인용이므로 이 설정이 켜져 있다고 전제하고, 꺼져 있으면 안내만 표시</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="c13">
+    <h2>보류 목록과 확인 필요 사항</h2>
+    <p>공유 대화의 P0·P1·P2 목록 가운데 0~4단계에 넣지 않은 것입니다. 필요해지면 다시 꺼냅니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <caption>표 5 보류 목록</caption>
+        <thead><tr>
+          <th scope="col">항목</th>
+          <th scope="col">원문 분류</th>
+          <th scope="col">보류 이유</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">실제 창 썸네일·실시간 미리보기</th><td>P0 · Phase 2</td><td>창 표시를 아이콘·제목으로 결정. 화면 기록 권한이 더 필요함</td></tr>
+          <tr><th scope="row">키보드만으로 지도 탐색</th><td>P0</td><td>검색 + Enter로 먼저 충분한지 써 보고 판단</td></tr>
+          <tr><th scope="row">최소화·숨겨진 창 표시</th><td>P0</td><td>DeskMap 범위 밖. 쓰다가 필요해지면</td></tr>
+          <tr><th scope="row">임의 키 조합 단축키</th><td>DeskMap 기능</td><td>수식 키 두 번으로 시작</td></tr>
+          <tr><th scope="row">데스크탑 이름·색상, 생성·삭제·순서 변경</th><td>P1</td><td>macOS 기본 기능과 겹침</td></tr>
+          <tr><th scope="row">트랙패드 제스처, 지도 확대·축소</th><td>P1</td><td>모니터 4대도 한 화면에 들어감</td></tr>
+          <tr><th scope="row">창 탭 관리</th><td>P1</td><td>창 그룹은 다중 선택 이동만</td></tr>
+          <tr><th scope="row">설정 가져오기·내보내기, Scratchpad</th><td>P2</td><td>개인용. JSON 파일을 직접 복사하면 됨</td></tr>
+          <tr><th scope="row">창 상태 이벤트 구독, 브라우저 프로필별 배정</th><td>P2</td><td>쓰는 곳이 아직 없음</td></tr>
+          <tr><th scope="row">공증·DMG 배포, 자동 업데이트</th><td>—</td><td>우선 개인용으로 결정</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>확인 필요 사항</h3>
+    <ul>
+      <li><b>이 문서가 정한 정의.</b> 원문에는 이름만 있어 다음 정의는 이 문서가 정했습니다. 워크스페이스와 창 그룹의 정의는 2026-12-03에 사용자가 확인했고, 나머지는 해당 단계를 시작하기 전에 확인합니다. 커스텀 스냅 영역 = 1/3·2/3·1/4 + 모니터별 격자(2단계), 워크스페이스 = 이름 + 레이아웃 + 앱 목록, 창 그룹 = 다중 선택 이동(3단계), 자동화 규칙 = JSON 파일의 트리거 → 동작, 선택적 타일링 = 한 번 실행하는 격자 정리(4단계).</li>
+      <li><b>0단계 결과.</b> Space 전환 방법과 다른 Space로 창을 옮길 수 있는지가 정해지면 이 문서의 1·2단계를 고칩니다.</li>
+      <li><b>Bundle ID와 도메인.</b> <code>com.paneatlas.mac</code>은 공유 대화의 제안입니다. 외부 배포를 정하면 도메인 소유와 함께 다시 봅니다.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="doc-foot">
+  <p>근거 자료: <a href="https://share.aside.com/s/ClcAqV5ZwCTrrcWo">공유 대화(DeskMap 벤치마킹·이름 추천)</a>, <a href="https://deskmap-lemon.vercel.app/ko">DeskMap 소개 페이지</a>. 둘 다 2026-12-03에 열람했습니다. 공유 대화의 수치와 조회 결과는 다시 확인하지 않았습니다.</p>
+</footer>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg-head">
+    <p class="dlg-title" id="dlg-t"></p>
+    <form method="dialog"><button type="submit" class="btn">닫기</button></form>
+  </div>
+  <div class="dlg-body"></div>
+</dialog>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
