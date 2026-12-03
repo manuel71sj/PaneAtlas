@@ -1,0 +1,51 @@
+import AppKit
+import SwiftUI
+
+/// 지도 패널: 테두리 없는 NSPanel. 마우스가 있는 모니터 가운데에 열고 Esc·바깥 클릭으로 닫는다.
+@MainActor
+final class MapPanel: NSPanel {
+    static let shared = MapPanel()
+
+    private init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        level = .floating
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        hidesOnDeactivate = false
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = true
+        contentView = NSHostingView(rootView: MapView())
+    }
+
+    override var canBecomeKey: Bool { true }
+
+    /// Esc. SwiftUI 내용이 첫 응답자라 cancelOperation이 불리지 않으므로 이벤트를 먼저 본다.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown && event.keyCode == 53 {
+            close()
+            return
+        }
+        super.sendEvent(event)
+    }
+
+    /// 다른 곳을 누르면 키 창에서 물러나며 닫힌다
+    override func resignKey() {
+        super.resignKey()
+        close()
+    }
+
+    func toggle() {
+        if isVisible {
+            close()
+            return
+        }
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.screens[0]
+        let visible = screen.visibleFrame
+        let size = CGSize(width: visible.width * 0.8, height: visible.height * 0.7)
+        setFrame(CGRect(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2,
+                        width: size.width, height: size.height), display: true)
+        NSApp.activate()
+        makeKeyAndOrderFront(nil)
+    }
+}
