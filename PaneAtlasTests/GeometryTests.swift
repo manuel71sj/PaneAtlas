@@ -1,0 +1,38 @@
+import CoreGraphics
+import Testing
+@testable import PaneAtlas
+
+/// 이 Mac의 배치: 내장(주 모니터) 2048×1326, 왼쪽에 가로 3280U, 그 왼쪽에 세로 3280U(270°), 아래에 ZEUSLAP
+struct GeometryTests {
+    let primaryHeight: CGFloat = 1326
+
+    @Test func 주_모니터가_아닌_세로_모니터를_왼쪽_위_원점으로_바꾼다() {
+        let vertical = CGRect(x: -6000, y: -1110, width: 2160, height: 3840)   // NSScreen 좌표
+        #expect(Geometry.flip(vertical, primaryHeight: primaryHeight) == CGRect(x: -6000, y: -1404, width: 2160, height: 3840))
+    }
+
+    @Test func 두_번_바꾸면_원래대로() {
+        let below = CGRect(x: -2560, y: -1600, width: 2560, height: 1600)
+        #expect(Geometry.flip(Geometry.flip(below, primaryHeight: primaryHeight), primaryHeight: primaryHeight) == below)
+    }
+
+    @Test func 모든_모니터를_비율대로_가운데_맞춘다() {
+        let screens = [
+            CGRect(x: 0, y: 0, width: 2048, height: 1326),            // 내장
+            CGRect(x: -3840, y: -834, width: 3840, height: 2160),     // 가로 3280U
+            CGRect(x: -6000, y: -1404, width: 2160, height: 3840),    // 세로 3280U
+            CGRect(x: -2560, y: 1326, width: 2560, height: 1600),     // ZEUSLAP
+        ]
+        let transform = MapTransform(screens: screens, in: CGSize(width: 1000, height: 500), padding: 20)
+        // 합친 영역 8048×4330은 세로가 먼저 닿는다: (500 - 40) / 4330
+        #expect(transform.bounds == CGRect(x: -6000, y: -1404, width: 8048, height: 4330))
+        let mapped = transform.map(transform.bounds)
+        #expect(abs(mapped.height - 460) < 0.001)
+        #expect(abs(mapped.minY - 20) < 0.001)
+        #expect(abs(mapped.midX - 500) < 0.001)
+        // 세로 모니터는 지도에서도 세로로 길다
+        let vertical = transform.map(screens[2])
+        #expect(vertical.height > vertical.width)
+        #expect(abs(vertical.minX - mapped.minX) < 0.001)
+    }
+}

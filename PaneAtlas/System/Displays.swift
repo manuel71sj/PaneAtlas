@@ -1,15 +1,19 @@
 import AppKit
-import os
 
 enum Displays {
-    /// 연결된 모니터마다 이름·displayID·UUID·좌표(NSScreen 기준)·회전각을 로그로 남긴다.
-    static func log() {
-        let logger = Logger(subsystem: "com.paneatlas.mac", category: "displays")
-        for screen in NSScreen.screens {
-            let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as! CGDirectDisplayID
-            let uuid = CFUUIDCreateString(nil, CGDisplayCreateUUIDFromDisplayID(id).takeRetainedValue()) as String
-            let f = screen.frame
-            logger.info("display \(screen.localizedName, privacy: .public) id=\(id) uuid=\(uuid, privacy: .public) frame=(\(f.minX), \(f.minY), \(f.width), \(f.height)) rotation=\(CGDisplayRotation(id))")
+    struct Display {
+        let number: Int
+        let name: String
+        /// 전역 왼쪽 위 원점 좌표
+        let frame: CGRect
+    }
+
+    /// 연결된 모니터. 번호는 NSScreen 순서(1부터)
+    static func list() -> [Display] {
+        let primaryHeight = NSScreen.screens[0].frame.height
+        return NSScreen.screens.enumerated().map { index, screen in
+            Display(number: index + 1, name: screen.localizedName,
+                    frame: Geometry.flip(screen.frame, primaryHeight: primaryHeight))
         }
     }
 }

@@ -6,8 +6,19 @@ enum Windows {
 
     private static let logger = Logger(subsystem: "com.paneatlas.mac", category: "windows")
 
-    /// 현재 Space에 보이는 일반 창(layer 0)을 앞에서부터 쌓임 순서대로 기록하고, AX 창과 CGWindowID 연결 여부를 남긴다.
-    static func log() {
+    struct Window: Identifiable {
+        let id: CGWindowID
+        let appName: String
+        let icon: NSImage?
+        /// AX 창 제목. AX와 연결되지 않으면 빈 문자열
+        let title: String
+        /// 전역 왼쪽 위 원점 좌표
+        let frame: CGRect
+    }
+
+    /// 현재 Space에 보이는 일반 창(layer 0)을 앞에서부터 쌓임 순서대로 읽는다.
+    /// 제목은 AX에서 읽는다(kCGWindowName은 화면 기록 권한이 없으면 비어 있음).
+    static func list() -> [Window] {
         let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
         let windows = info.filter { $0[kCGWindowLayer as String] as? Int == 0 }
 
@@ -25,16 +36,16 @@ enum Windows {
             }
         }
 
-        for (order, w) in windows.enumerated() {
+        return windows.map { w in
             let id = w[kCGWindowNumber as String] as! CGWindowID
-            let app = w[kCGWindowOwnerName as String] as? String ?? "?"
-            let cgName = w[kCGWindowName as String] as? String ?? "(없음)"
-            let ax = axTitles[id].map { "\"\($0)\"" } ?? "연결 안 됨"
+            let pid = w[kCGWindowOwnerPID as String] as! pid_t
             let b = w[kCGWindowBounds as String] as? [String: CGFloat] ?? [:]
-            logger.notice("window #\(order) id=\(id) app=\(app, privacy: .public) cgName=\(cgName, privacy: .public) ax=\(ax, privacy: .public) bounds=(\(b["X"] ?? 0), \(b["Y"] ?? 0), \(b["Width"] ?? 0), \(b["Height"] ?? 0))")
+            return Window(id: id,
+                          appName: w[kCGWindowOwnerName as String] as? String ?? "",
+                          icon: NSRunningApplication(processIdentifier: pid)?.icon,
+                          title: axTitles[id] ?? "",
+                          frame: CGRect(x: b["X"] ?? 0, y: b["Y"] ?? 0, width: b["Width"] ?? 0, height: b["Height"] ?? 0))
         }
-        let linked = windows.filter { axTitles[$0[kCGWindowNumber as String] as! CGWindowID] != nil }.count
-        logger.notice("windows: \(windows.count), AX 연결: \(linked)")
     }
 
     /// 맨 앞 앱의 포커스 창을 AX로 옮긴다. 목표 영역은 모니터의 visibleFrame 기준이다.

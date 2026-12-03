@@ -22,3 +22,22 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
+  PaneAtlasTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PaneAtlasTests
+    dependencies:
+      - target: PaneAtlas
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.paneatlas.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PaneAtlas:
+    build:
+      targets:
+        PaneAtlas: all
+    test:
+      targets:
+        - PaneAtlasTests

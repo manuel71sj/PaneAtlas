@@ -14,7 +14,6 @@ final class MapPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
-        contentView = NSHostingView(rootView: MapView())
     }
 
     override var canBecomeKey: Bool { true }
@@ -46,6 +45,8 @@ final class MapPanel: NSPanel {
         setFrame(CGRect(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2,
                         width: size.width, height: size.height), display: true)
         NSApp.activate()
+        // 지도는 열 때마다 새로 읽는다
+        contentView = NSHostingView(rootView: MapView(displays: Displays.list(), windows: Windows.list()))
         makeKeyAndOrderFront(nil)
     }
 }
