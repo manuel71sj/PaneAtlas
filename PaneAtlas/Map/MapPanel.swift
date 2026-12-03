@@ -46,7 +46,7 @@ final class MapPanel: NSPanel {
                         width: size.width, height: size.height), display: true)
         NSApp.activate()
         // 지도는 열 때마다 새로 읽는다
-        contentView = NSHostingView(rootView: MapView(displays: Displays.list(), windows: Windows.list()))
+        contentView = NSHostingView(rootView: MapView(displays: Displays.list(), windows: Windows.list(), spaces: Spaces.list()))
         makeKeyAndOrderFront(nil)
     }
 }

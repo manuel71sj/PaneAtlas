@@ -5,6 +5,7 @@ struct MapView: View {
     let displays: [Displays.Display]
     /// 앞에서부터 쌓임 순서
     let windows: [Windows.Window]
+    let spaces: [Spaces.Space]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,10 +31,6 @@ struct MapView: View {
                             .strokeBorder(.secondary, lineWidth: 1)
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX, y: rect.minY)
-                        Text("모니터 \(display.number) · \(display.name)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .offset(x: rect.minX, y: rect.minY - 18)
                     }
                     // 뒤에 있는 창부터 그려 앞 창이 위에 오게 한다
                     ForEach(windows.reversed()) { window in
@@ -41,6 +38,16 @@ struct MapView: View {
                         WindowBox(window: window)
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX, y: rect.minY)
+                    }
+                    // 이름표와 타일은 다른 모니터의 창 상자에 가리지 않게 맨 나중에 그린다
+                    ForEach(displays, id: \.number) { display in
+                        let rect = transform.map(display.frame)
+                        Text("모니터 \(display.number) · \(display.name)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .offset(x: rect.minX, y: rect.minY - 18)
+                        SpaceTiles(spaces: spaces.filter { $0.displayUUID == display.uuid })
+                            .offset(x: rect.minX, y: rect.maxY + 6)
                     }
                 }
             }
@@ -69,5 +76,52 @@ struct WindowBox: View {
         .background(.background.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
         .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(.tertiary))
         .clipped()
+    }
+}
+
+/// 모니터 아래의 Space 타일 줄. 누르면 지도를 닫고 그 Space로 전환한다.
+struct SpaceTiles: View {
+    let spaces: [Spaces.Space]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Array(spaces.enumerated()), id: \.element.id) { index, space in
+                Button {
+                    MapPanel.shared.close()
+                    Spaces.switchTo(space)
+                } label: {
+                    tile(space, number: spaces[...index].filter { !$0.isFullScreen }.count)
+                }
+                .buttonStyle(.plain)
+                .help(space.isFullScreen
+                      ? space.fullScreenPID.flatMap { NSRunningApplication(processIdentifier: $0)?.localizedName } ?? ""
+                      : "")
+            }
+        }
+    }
+
+    /// 현재 데스크탑은 채우고, 다른 데스크탑은 테두리만, 전체 화면은 보라색
+    @ViewBuilder
+    private func tile(_ space: Spaces.Space, number: Int) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 4)
+        if space.isFullScreen {
+            Text("전체 화면")
+                .font(.caption)
+                .frame(width: 64, height: 20)
+                .background(Color.purple.opacity(space.isCurrent ? 0.5 : 0.15), in: shape)
+                .overlay(shape.strokeBorder(.purple))
+        } else if space.isCurrent {
+            Text("\(number)")
+                .font(.caption)
+                .foregroundStyle(.background)
+                .frame(width: 40, height: 20)
+                .background(.primary, in: shape)
+        } else {
+            Text("\(number)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(width: 40, height: 20)
+                .overlay(shape.strokeBorder(.secondary))
+        }
     }
 }
