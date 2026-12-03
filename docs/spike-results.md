@@ -10,11 +10,18 @@
 | 모니터 배치 좌표·UUID 출력 | 됨 | `NSScreen.screens`, `CGDisplayCreateUUIDFromDisplayID`, `CGDisplayRotation` | 4대 모두 출력, 270° 회전 모니터는 frame이 세로(2160×3840)로 나옴 |
 | 같은 모델(3280U) 2대 구분 | 됨 | UUID | 두 대의 UUID가 서로 다름 |
 | 재연결·포트 변경 후 UUID 유지 | 됨(일부 미관찰) | UUID | 세 번 기록 모두 UUID 같음. 다시 연결된 것이 displayID 변경으로 확인된 모니터는 270° 3280U와 ZEUSLAP. 가로 3280U는 도크·허브를 거쳐 displayID가 바뀌지 않아 재연결이 관찰되지 않음 |
+| 현재 Space 창 목록(쌓임 순서) | 됨 | `CGWindowListCopyWindowInfo(.optionOnScreenOnly, .excludeDesktopElements)`, layer 0만 | 앞에서부터 순서대로 나옴. `kCGWindowName`(창 제목)은 화면 기록 권한이 없어 모두 비어 있음 |
+| AX 창 ↔ CGWindowID 연결 | 됨 | `_AXUIElementGetWindow`(비공개, `System/SkyLight.swift`) | 30개 중 30개 연결. 창 제목은 AX `kAXTitleAttribute`로 얻음(손쉬운 사용 권한만으로 됨) |
+| AX로 다른 모니터 이동 | 됨 | `kAXPositionAttribute`·`kAXSizeAttribute` 설정 | 네 모니터 모두 목표 좌표대로 옮겨짐. 세로 모니터보다 넓은 창(3840)도 크기 그대로 놓임 |
+| AX로 반 화면·전체 | 됨 | `visibleFrame` 기준 계산 후 AX 좌표로 변환 | 가로 3280U, 세로 3280U(1080×3810, 2160×3810) 모두 목표와 결과가 같음 |
 
 ## 메모
 
 - `kAXTrustedCheckOptionPrompt` 전역 상수 대신 같은 값의 문자열 키를 쓴다(Swift 6 언어 모드에서는 이 상수를 참조하면 "not concurrency-safe" 컴파일 오류가 난다).
 - 권한 확인은 `open`으로 앱을 띄워서 한다. 터미널에서 실행 파일을 직접 돌리면 터미널 앱의 권한으로 판정될 수 있다.
+- AX 좌표는 주 모니터 왼쪽 위가 원점이고 y가 아래로 커진다. NSScreen은 왼쪽 아래 원점이다. `axY = 주 모니터 높이 - (nsY + 높이)`로 바꾼다.
+- 맨 앞 앱의 포커스 창(`kAXFocusedWindowAttribute`)을 대상으로 하면 어긋날 수 있다. Finder는 데스크탑을 포커스 창으로 돌려줄 때가 있고(8048×4330, 옮길 수 없음), 창이 없는 모니터의 메뉴 막대를 누르면 맨 앞 앱이 바뀐다. 1단계는 포커스 창이 아니라 지도에서 고른 창(CGWindowID → AX 연결)을 옮긴다.
+- `Logger`의 `.info` 로그는 메모리에만 남아 금방 지워진다. 나중에 읽어야 하는 실측 로그는 `.notice`로 남긴다.
 
 ## 모니터 기록 (2026-12-03)
 
