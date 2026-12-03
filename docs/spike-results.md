@@ -21,6 +21,8 @@
 | 전체 화면 Space 전환 | 됨(조건부) | `NSRunningApplication.activate()` | 창이 전체 화면 하나뿐인 앱(TextEdit)은 넘어감. Finder처럼 현재 Space에도 창이 있는 앱은 넘어가지 않음 |
 | 창을 다른 Space로 이동: SkyLight 함수 | 안 됨 | `CGSMoveWindowsToManagedSpace`, `CGSAddWindowsToSpaces`+`CGSRemoveWindowsFromSpaces` | 다른 앱(TextEdit) 창에 호출해도 `CGSCopySpacesForWindows` 결과가 그대로. 오류도 돌려주지 않음 |
 | 창을 다른 Space로 이동: 붙잡은 채 전환 | 됨 | 제목 막대에 마우스 누름·끌기 합성 → ⌃숫자 합성 → 마우스 놓기 | 같은 모니터의 Space 1↔3을 두 번 왕복 성공. 그 모니터도 목표 Space로 함께 넘어가고, 시험 동안 포인터가 움직임 |
+| ⌘ 두 번 누르기 전역 감지 | 됨 | `NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged)`, 0.3초 간격 | 실제 키보드와 합성 이벤트 모두 감지. ⌘C를 두 번 눌러도 감지됨(다른 키와 함께 누른 것을 거르지 않음) |
+| 감지에 필요한 권한 | 손쉬운 사용만 | `IOHIDCheckAccess(kIOHIDRequestTypeListenEvent)` | 입력 모니터링 권한을 따로 요청하지 않았고 확인 결과는 `Granted`(0). 손쉬운 사용 허용 상태에서 확인했고, 손쉬운 사용 없이 되는지는 시험하지 않음 |
 
 ## 메모
 
@@ -33,6 +35,7 @@
 - 다른 Space에 있는 창은 AX `kAXWindowsAttribute`에 나오지 않는다. 그래서 전체 화면 창을 AX로 올려(`kAXRaiseAction`) 넘어가는 방법은 쓸 수 없다. 전체 화면 창은 스크립트(Finder `close`)로도 닫히지 않는다(-10010).
 - `CGSCopyManagedDisplaySpaces`·`CGSMainConnectionID`는 CoreGraphics.tbd에 있어 앱(AppKit 링크)에서는 그대로 링크된다. Foundation만 쓰는 스크립트는 CoreGraphics를 링크하지 않아 링크 오류가 난다.
 - 판정(창을 다른 Space로 이동): SkyLight 함수는 안 되고, 붙잡은 채 전환하는 방법은 된다. 2단계 「다른 Space로 이동」은 이 방법으로 구현할 수 있다. ⌃숫자 단축키가 켜져 있어야 하고, 다른 모니터의 Space로 옮기는 경우는 시험하지 않았다.
+- ⌘ 두 번 감지에서 ⌘C·⌘V처럼 ⌘와 함께 누른 다른 키를 거르려면 그 사이의 keyDown도 봐야 한다. 1단계 호출 키 이슈에서 처리한다.
 
 ## 모니터 기록 (2026-12-03)
 

@@ -7,6 +7,7 @@ struct PaneAtlasApp: App {
 
     init() {
         Displays.log()
+        Hotkey.start()
     }
 
     var body: some Scene {
