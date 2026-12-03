@@ -21,7 +21,7 @@
   <p class="subtitle">모든 모니터와 데스크탑을 지도 한 장으로 보고 옮기는 macOS 앱, 0~4단계 구현 계획</p>
   <dl class="meta">
     <div><dt>문서번호</dt><dd>—</dd></div>
-    <div><dt>판</dt><dd>0.2</dd></div>
+    <div><dt>판</dt><dd>0.3</dd></div>
     <div><dt>대상</dt><dd>PaneAtlas (macOS)</dd></div>
     <div><dt>일자</dt><dd>2026-12-03</dd></div>
     <div class="status"><dt>상태</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-status"/></svg>검토 중</dd></div>
@@ -255,7 +255,7 @@
           <tr><th scope="row">위쪽 가장자리에 놓기</th><td>그 모니터 전체 채우기(최대화)</td><td>1</td></tr>
           <tr><th scope="row">데스크탑·전체 화면 타일 누르기</th><td>그 모니터를 해당 Space로 전환하고 지도를 닫는다</td><td>1</td></tr>
           <tr><th scope="row">글자 입력</th><td>앱 이름·창 제목이 맞는 창을 강조. Enter로 그 창을 앞으로 가져오고 지도를 닫는다</td><td>1</td></tr>
-          <tr><th scope="row">창을 데스크탑 타일에 놓기</th><td>그 창을 해당 Space로 옮긴다(0단계 결과가 되면)</td><td>2</td></tr>
+          <tr><th scope="row">창을 데스크탑 타일에 놓기</th><td>그 창을 해당 Space로 옮긴다</td><td>2</td></tr>
           <tr><th scope="row">아래 앱 줄에서 앱 끌기</th><td>그 앱의 창을 놓은 모니터로 모은다</td><td>2</td></tr>
           <tr><th scope="row">⌘Z</th><td>지도에서 한 마지막 이동을 되돌린다</td><td>2</td></tr>
           <tr><th scope="row">⇧ 누르고 여러 창 선택</th><td>선택한 창을 함께 옮긴다</td><td>3</td></tr>
@@ -302,7 +302,7 @@
         <button type="button" class="btn" data-zoom>확대</button>
       </figcaption>
     </figure>
-    <p><b>메뉴와 권한 안내.</b> 메뉴 막대 아이콘을 누르면 권한 상태·설정·종료 세 줄만 나옵니다. 손쉬운 사용 권한이 없을 때만 안내 창이 뜨고, 「시스템 설정 열기」로 해당 설정 화면에 보냅니다.</p>
+    <p><b>메뉴와 권한 안내.</b> 메뉴 막대 아이콘을 누르면 권한 상태·설정·종료 세 줄만 나옵니다. 손쉬운 사용 권한이 없거나 「데스크탑 n으로 전환」 단축키가 꺼져 있을 때만 안내 창이 뜨고, 「시스템 설정 열기」로 해당 설정 화면에 보냅니다.</p>
 
     <figure class="wf">
       <svg class="chart wf" viewBox="0 0 880 292" role="img" aria-labelledby="cap4">
@@ -567,8 +567,8 @@
           <tr><th scope="row">창 위치·크기 변경</th><td><code>AXUIElement</code>의 <code>kAXPositionAttribute</code>·<code>kAXSizeAttribute</code></td><td>공개(손쉬운 사용 권한)</td><td>0</td></tr>
           <tr><th scope="row">AX 창과 CGWindowID 연결</th><td><code>_AXUIElementGetWindow</code></td><td>비공개</td><td>0</td></tr>
           <tr><th scope="row">모니터별 Spaces·현재 Space·전체 화면 구분</th><td><code>CGSCopyManagedDisplaySpaces</code></td><td>비공개</td><td>0</td></tr>
-          <tr><th scope="row">Space 전환(기본 애니메이션)</th><td>후보: 「데스크탑 n으로 전환」 단축키 이벤트 합성, 전체 화면 앱은 앱 활성화</td><td>공개(조건부)</td><td>0 · 확인 필요</td></tr>
-          <tr><th scope="row">창을 다른 Space로 이동</th><td>후보: SkyLight 이동 함수, 창을 붙잡은 채 Space 전환</td><td>비공개</td><td>0에서 가능 여부, 2에서 구현 · 확인 필요</td></tr>
+          <tr><th scope="row">Space 전환(기본 애니메이션)</th><td>데스크탑: 「데스크탑 n으로 전환」 단축키(⌃숫자) 이벤트 합성. 전체 화면: 앱 활성화</td><td>공개(조건부)</td><td>0 · 확인됨</td></tr>
+          <tr><th scope="row">창을 다른 Space로 이동</th><td>창 제목 막대를 붙잡은 채 「데스크탑 n으로 전환」(SkyLight 이동 함수는 다른 앱 창에 안 됨)</td><td>공개(조건부)</td><td>0에서 확인, 2에서 구현</td></tr>
           <tr><th scope="row">수식 키 두 번 감지</th><td><code>NSEvent.addGlobalMonitorForEvents(.flagsChanged)</code></td><td>공개</td><td>0</td></tr>
           <tr><th scope="row">모니터 연결·해제 감지</th><td><code>NSApplication.didChangeScreenParametersNotification</code></td><td>공개</td><td>2</td></tr>
           <tr><th scope="row">앱 실행 감지</th><td><code>NSWorkspace.didLaunchApplicationNotification</code></td><td>공개</td><td>3</td></tr>
@@ -644,11 +644,11 @@
     <h3>만드는 것</h3>
     <ul>
       <li><b>메뉴 막대.</b> 권한 상태, 설정, 종료 세 항목만 둡니다.</li>
-      <li><b>권한 안내.</b> 손쉬운 사용 권한이 없으면 안내 창과 「시스템 설정 열기」 버튼을 보여 줍니다.</li>
+      <li><b>권한 안내.</b> 손쉬운 사용 권한이 없거나 「데스크탑 n으로 전환」 단축키가 꺼져 있으면 안내 창과 「시스템 설정 열기」 버튼을 보여 줍니다. 단축키는 자동으로 켜지 않습니다.</li>
       <li><b>호출.</b> 수식 키 두 번(기본 ⌘)으로 마우스가 있는 모니터에 지도를 엽니다. 설정에서 ⌘·⌥·⌃·⇧ 중 하나를 고릅니다.</li>
       <li><b>지도.</b> 실제 배치 비율대로 모니터를 그리고, 현재 Space의 창을 쌓임 순서대로 아이콘·제목 상자로 그립니다. 모니터 아래에는 Space 타일 줄을 둡니다. 지도는 열 때마다 새로 읽습니다.</li>
       <li><b>끌어 놓기.</b> 다른 모니터로 이동, 좌·우 가장자리 반 화면, 위쪽 전체 채우기를 넣습니다. 끄는 동안 놓을 자리를 표시합니다.</li>
-      <li><b>타일 전환.</b> 데스크탑·전체 화면 타일을 누르면 0단계에서 정한 방법으로 전환합니다.</li>
+      <li><b>타일 전환.</b> 데스크탑 타일을 누르면 「데스크탑 n으로 전환」 단축키(⌃숫자)를 합성하고, 전체 화면 타일을 누르면 그 앱을 활성화합니다. n은 모든 모니터에 걸쳐 일반 데스크탑만 센 번호입니다. 현재 Space에도 창이 있는 앱(Finder 등)은 활성화해도 전체 화면으로 넘어가지 않습니다.</li>
       <li><b>검색.</b> 지도가 열린 상태에서 글자를 입력하면 앱 이름·창 제목으로 현재 Space의 창을 찾고, Enter로 그 창을 앞으로 가져옵니다.</li>
     </ul>
     <h3>자동 테스트</h3>
@@ -657,7 +657,7 @@
     <ul>
       <li>모니터 4대에서 ⌘ 두 번으로 지도가 열리고, 배치가 시스템 설정의 디스플레이 배치와 같다</li>
       <li>창을 세로 모니터로 옮기고 반 화면·전체로 맞출 수 있다</li>
-      <li>데스크탑 타일과 전체 화면 타일을 누르면 그 모니터만 넘어간다</li>
+      <li>데스크탑 타일과, 창이 전체 화면 하나뿐인 앱의 전체 화면 타일을 누르면 그 모니터만 넘어간다</li>
       <li>검색어를 입력하고 Enter를 누르면 그 창이 앞으로 온다</li>
     </ul>
     <h3>하지 않는 것</h3>
@@ -673,7 +673,7 @@
     <p class="lead">원문 Phase 2(다른 Spaces로 창 이동, 커스텀 스냅 영역, 실행 취소·모니터 탈착 대응)를 만듭니다. 「실시간 미리보기」는 창 표시를 아이콘·제목으로 정했으므로 넣지 않습니다.</p>
     <h3>만드는 것</h3>
     <ul>
-      <li><b>다른 Space로 이동.</b> 창을 데스크탑 타일에 놓으면 그 Space로 옮깁니다. 0단계에서 안 된다고 나오면 이 항목은 빠집니다.</li>
+      <li><b>다른 Space로 이동.</b> 창을 데스크탑 타일에 놓으면 그 Space로 옮깁니다. 창 제목 막대를 마우스로 붙잡은 채 「데스크탑 n으로 전환」을 보내는 방법이라, 옮기는 동안 포인터가 움직이고 그 모니터도 목표 Space로 함께 넘어갑니다. 다른 모니터의 Space로 옮기는 경우는 이 단계를 시작할 때 먼저 확인합니다.</li>
       <li><b>앱 창 가져오기.</b> 지도 아래에 실행 중인 앱 줄을 두고, 앱을 모니터에 놓으면 그 앱의 현재 Space 창을 그 모니터로 모읍니다.</li>
       <li><b>스냅 영역.</b> 1/3·2/3·1/4 영역을 더하고, 모니터마다 격자(가로 칸 × 세로 칸)를 설정할 수 있게 합니다. 끄는 동안 놓을 영역을 보여 줍니다.</li>
       <li><b>실행 취소.</b> 지도에서 한 이동을 앱이 켜져 있는 동안 메모리에 쌓아 두고, ⌘Z로 마지막 것부터 되돌립니다.</li>
@@ -684,7 +684,7 @@
     <p>격자·분수 영역 계산만 추가합니다.</p>
     <h3>완료 확인</h3>
     <ul>
-      <li>창을 다른 모니터의 데스크탑 2 타일에 놓으면 그 Space로 간다</li>
+      <li>창을 같은 모니터의 데스크탑 2 타일에 놓으면 그 Space로 간다. 다른 모니터의 타일에 놓는 경우는 이 단계를 시작할 때 확인한 결과에 따라 정한다</li>
       <li>세로 모니터에 1×3 격자를 설정하고 가운데 칸에 놓을 수 있다</li>
       <li>⌘Z 세 번이면 세 번의 이동이 차례로 되돌아간다</li>
       <li>지도를 연 채 외부 모니터 하나를 뽑아도 앱이 멈추지 않고 지도가 다시 그려진다</li>
@@ -769,8 +769,8 @@ paneatlas://tile?display=<span class="s">current</span></code></pre>
         </tr></thead>
         <tbody>
           <tr><th scope="row">macOS 업데이트로 SkyLight 함수가 바뀜</th><td>Spaces 타일·전환·Space 이동이 멈춤</td><td>비공개 호출을 <code>SkyLight.swift</code> 한 파일에 모음. 깨지면 그때 고침</td></tr>
-          <tr><th scope="row">창을 다른 Space로 옮기는 것이 OS에서 막힘</th><td>2단계 핵심 항목 하나가 빠짐</td><td>0단계에서 가능 여부를 먼저 확인하고, 안 되면 보류 목록으로</td></tr>
-          <tr><th scope="row">기본 애니메이션 전환 방법이 없음</th><td>타일 전환이 애니메이션 없이 되거나 설정이 필요함</td><td>「데스크탑 n으로 전환」 단축키를 켜야 하면 첫 실행 안내에 적음</td></tr>
+          <tr><th scope="row">창을 다른 Space로 옮기는 것이 OS에서 막힘</th><td>2단계 핵심 항목 하나가 빠짐</td><td>0단계에서 SkyLight 함수는 막혔고 붙잡은 채 전환하는 방법은 됨. 이 방법이 막히면 보류 목록으로</td></tr>
+          <tr><th scope="row">전환 단축키가 꺼진 환경</th><td>데스크탑 타일 전환과 다른 Space로 이동이 동작하지 않음</td><td>「데스크탑 n으로 전환」 단축키 상태를 권한 안내 창에 표시하고 설정 화면을 연다</td></tr>
           <tr><th scope="row">일부 앱이 AX 이동·크기 변경을 거부</th><td>스냅이 어긋남</td><td>2단계의 이동 실패 처리(실제 위치를 다시 읽어 반영)</td></tr>
           <tr><th scope="row">다시 빌드할 때마다 권한 초기화</th><td>개발 속도 저하</td><td>Apple Development 인증서로 서명</td></tr>
           <tr><th scope="row">「디스플레이마다 별도의 Spaces」가 꺼진 환경</th><td>모니터별 타일 줄이 의미 없어짐</td><td>개인용이므로 이 설정이 켜져 있다고 전제하고, 꺼져 있으면 안내만 표시</td></tr>
@@ -808,7 +808,7 @@ paneatlas://tile?display=<span class="s">current</span></code></pre>
     <ul>
       <li><b>이 문서가 정한 정의.</b> 원문에는 이름만 있어 다음 정의는 이 문서가 정했습니다. 워크스페이스와 창 그룹의 정의는 2026-12-03에 사용자가 확인했고, 나머지는 해당 단계를 시작하기 전에 확인합니다. 커스텀 스냅 영역 = 1/3·2/3·1/4 + 모니터별 격자(2단계), 워크스페이스 = 이름 + 레이아웃 + 앱 목록, 창 그룹 = 다중 선택 이동(3단계), 자동화 규칙 = JSON 파일의 트리거 → 동작, 선택적 타일링 = 한 번 실행하는 격자 정리(4단계).</li>
       <li><b>상세 화면에서 정하지 않은 것.</b> 끄는 동안 1/3·2/3·1/4 영역을 어떤 조작으로 고르는지(2단계), 레이아웃 저장·앱별 배치 규칙·워크스페이스를 어느 화면에서 다루는지(3단계)는 그 단계를 시작하기 전에 정합니다.</li>
-      <li><b>0단계 결과.</b> Space 전환 방법과 다른 Space로 창을 옮길 수 있는지가 정해지면 이 문서의 1·2단계를 고칩니다.</li>
+      <li><b>0단계 결과.</b> 2026-12-03에 확인을 마치고 1·2단계에 반영했습니다(<code>docs/spike-results.md</code>). 남은 확인: 두 3280U의 포트를 맞바꾼 뒤 UUID 유지(3단계 시작 전), 다른 모니터의 Space로 창 옮기기(2단계 시작 시), 데스크탑이 7개 이상일 때의 전환 단축키(필요해지면).</li>
       <li><b>Bundle ID와 도메인.</b> <code>com.paneatlas.mac</code>은 공유 대화의 제안입니다. 외부 배포를 정하면 도메인 소유와 함께 다시 봅니다.</li>
     </ul>
   </section>
