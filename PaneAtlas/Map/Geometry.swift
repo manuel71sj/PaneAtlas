@@ -21,6 +21,16 @@ enum Geometry {
         }
     }
 
+    /// 앱 창 가져오기: 원래 모니터(sourceOrigin=그 visibleFrame 왼쪽 위)에서 떨어진 만큼 새 모니터에서도 떨어뜨린다.
+    /// 모니터보다 크거나 밖으로 나가면 모니터 안으로 맞춘다. 모두 전역 왼쪽 위 원점 좌표
+    static func gatherFrame(_ window: CGRect, sourceOrigin: CGPoint, visible: CGRect) -> CGRect {
+        let width = min(window.width, visible.width)
+        let height = min(window.height, visible.height)
+        let x = min(visible.minX + (window.minX - sourceOrigin.x), visible.maxX - width)
+        let y = min(visible.minY + (window.minY - sourceOrigin.y), visible.maxY - height)
+        return CGRect(x: max(x, visible.minX), y: max(y, visible.minY), width: width, height: height)
+    }
+
     /// 창을 놓은 곳이 지도 모니터의 어느 띠인지. 띠 폭은 지도에서 12pt(써 보고 정함)
     enum DropZone { case left, right, top, free }
 

@@ -8,7 +8,17 @@ struct MapView: View {
     let spaces: [Spaces.Space]
     /// 끌고 있는 창과 끈 거리·마우스 위치(지도 좌표)
     @State private var drag: (id: CGWindowID, translation: CGSize, location: CGPoint)?
+    /// 앱 줄에서 끌고 있는 앱과 마우스 위치(지도 좌표)
+    @State private var appDrag: (pid: pid_t, location: CGPoint)?
     @State private var query = ""
+    /// 지도 아래 앱 줄의 높이
+    private let appRowHeight: CGFloat = 44
+
+    /// 현재 Space에 창이 있는 앱. 앞 창의 앱부터
+    private var apps: [Windows.Window] {
+        var seen = Set<pid_t>()
+        return windows.filter { seen.insert($0.pid).inserted }
+    }
     @FocusState private var searchFocused: Bool
 
     /// 앱 이름·창 제목에 검색어가 들어간 창. 앞에서부터 쌓임 순서
@@ -43,7 +53,9 @@ struct MapView: View {
             .frame(height: 40)
             Divider()
             GeometryReader { proxy in
-                let transform = MapTransform(screens: displays.map(\.frame), in: proxy.size, padding: 32)
+                let transform = MapTransform(screens: displays.map(\.frame),
+                                             in: CGSize(width: proxy.size.width, height: proxy.size.height - appRowHeight),
+                                             padding: 32)
                 ZStack(alignment: .topLeading) {
                     ForEach(displays, id: \.number) { display in
                         let rect = transform.map(display.frame)
@@ -100,6 +112,53 @@ struct MapView: View {
                                    dropTarget: drag.flatMap { tileTarget($0.location, transform)?.space.id })
                             .offset(x: rect.minX, y: rect.maxY + 6)
                     }
+                    // 앱 줄: 앱을 끌어 모니터에 놓으면 그 앱의 창을 그 모니터로 모은다
+                    HStack(spacing: 10) {
+                        Text("실행 중인 앱").font(.caption).foregroundStyle(.secondary)
+                        ForEach(apps) { app in
+                            HStack(spacing: 4) {
+                                if let icon = app.icon {
+                                    Image(nsImage: icon).resizable().frame(width: 20, height: 20)
+                                }
+                                Text(app.appName).font(.caption)
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
+                            .gesture(
+                                DragGesture(minimumDistance: 3, coordinateSpace: .named("map"))
+                                    .onChanged { appDrag = (app.pid, $0.location) }
+                                    .onEnded { value in
+                                        if let display = displays.first(where: { transform.map($0.frame).contains(value.location) }) {
+                                            gather(pid: app.pid, to: display)
+                                        }
+                                        appDrag = nil
+                                    }
+                            )
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(width: proxy.size.width, height: appRowHeight, alignment: .leading)
+                    .offset(y: proxy.size.height - appRowHeight)
+                    // 앱을 끄는 동안: 놓을 모니터 강조와 끄는 앱 아이콘
+                    if let appDrag, let app = apps.first(where: { $0.pid == appDrag.pid }) {
+                        if let display = displays.first(where: { transform.map($0.frame).contains(appDrag.location) }) {
+                            let rect = transform.map(display.frame)
+                            RoundedRectangle(cornerRadius: 4)
+                                .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                                .overlay(Text("\(app.appName) 창을 여기로 모음").font(.caption).bold())
+                                .frame(width: rect.width, height: rect.height)
+                                .offset(x: rect.minX, y: rect.minY)
+                                .zIndex(3)
+                                .allowsHitTesting(false)
+                        }
+                        if let icon = app.icon {
+                            Image(nsImage: icon).resizable().frame(width: 28, height: 28)
+                                .offset(x: appDrag.location.x - 14, y: appDrag.location.y - 14)
+                                .zIndex(4)
+                                .allowsHitTesting(false)
+                        }
+                    }
                 }
                 .coordinateSpace(name: "map")
             }
@@ -108,6 +167,20 @@ struct MapView: View {
         .onAppear {
             searchFocused = true
             MapPanel.shared.focusSearch = { searchFocused = true }
+        }
+    }
+
+    /// 그 앱의 현재 Space 창 가운데 다른 모니터에 있는 창을 이 모니터로 모은다. 모니터 안 상대 위치를 유지한다
+    private func gather(pid: pid_t, to display: Displays.Display) {
+        for window in windows where window.pid == pid {
+            let center = CGPoint(x: window.frame.midX, y: window.frame.midY)
+            guard !display.frame.contains(center) else { continue }
+            let source = displays.first { $0.frame.contains(center) }
+            let frame = Geometry.gatherFrame(window.frame, sourceOrigin: source?.visibleFrame.origin ?? window.frame.origin,
+                                             visible: display.visibleFrame)
+            if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
+                windows[index] = window.with(frame: moved)
+            }
         }
     }
 
