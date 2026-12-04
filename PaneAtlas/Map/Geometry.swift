@@ -7,6 +7,20 @@ enum Geometry {
         CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
     }
 
+    /// Space 타일 크기와 간격(그림 2). 데스크탑 40×20, 전체 화면 64×20, 간격 6, 모니터 아래 6pt
+    static let tileSpacing: CGFloat = 6
+    static func tileWidth(fullScreen: Bool) -> CGFloat { fullScreen ? 64 : 40 }
+
+    /// 지도 모니터 아래 Space 타일들의 사각형. 그리기(SpaceTiles)와 놓기 판정이 같은 값을 쓴다
+    static func tileFrames(below monitor: CGRect, fullScreen: [Bool]) -> [CGRect] {
+        var x = monitor.minX
+        return fullScreen.map { isFullScreen in
+            let frame = CGRect(x: x, y: monitor.maxY + 6, width: tileWidth(fullScreen: isFullScreen), height: 20)
+            x = frame.maxX + tileSpacing
+            return frame
+        }
+    }
+
     /// 창을 놓은 곳이 지도 모니터의 어느 띠인지. 띠 폭은 지도에서 12pt(써 보고 정함)
     enum DropZone { case left, right, top, free }
 

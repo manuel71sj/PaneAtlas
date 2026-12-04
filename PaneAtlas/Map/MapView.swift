@@ -66,7 +66,9 @@ struct MapView: View {
                                 DragGesture(minimumDistance: 3, coordinateSpace: .named("map"))
                                     .onChanged { drag = (window.id, $0.translation, $0.location) }
                                     .onEnded { value in
-                                        if let frame = target(window, value.translation, value.location, transform),
+                                        if let (display, space) = tileTarget(value.location, transform) {
+                                            dropOnTile(window, display: display, space: space)
+                                        } else if let frame = target(window, value.translation, value.location, transform),
                                            let moved = Windows.move(window, to: frame),
                                            let index = windows.firstIndex(where: { $0.id == window.id }) {
                                             windows[index] = window.with(frame: moved)
@@ -75,8 +77,9 @@ struct MapView: View {
                                     }
                             )
                     }
-                    // 놓을 자리 미리보기
-                    if let drag, let window = windows.first(where: { $0.id == drag.id }),
+                    // 놓을 자리 미리보기. 데스크탑 타일 위에서는 타일을 강조한다
+                    if let drag, tileTarget(drag.location, transform) == nil,
+                       let window = windows.first(where: { $0.id == drag.id }),
                        let frame = target(window, drag.translation, drag.location, transform) {
                         let rect = transform.map(frame)
                         RoundedRectangle(cornerRadius: 3)
@@ -93,7 +96,8 @@ struct MapView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .offset(x: rect.minX, y: rect.minY - 18)
-                        SpaceTiles(spaces: spaces.filter { $0.displayUUID == display.uuid })
+                        SpaceTiles(spaces: spaces.filter { $0.displayUUID == display.uuid },
+                                   dropTarget: drag.flatMap { tileTarget($0.location, transform)?.space.id })
                             .offset(x: rect.minX, y: rect.maxY + 6)
                     }
                 }
@@ -104,6 +108,40 @@ struct MapView: View {
         .onAppear {
             searchFocused = true
             MapPanel.shared.focusSearch = { searchFocused = true }
+        }
+    }
+
+    /// 마우스 아래의 데스크탑 타일(전체 화면 타일은 놓을 곳이 아님)
+    private func tileTarget(_ location: CGPoint, _ transform: MapTransform) -> (display: Displays.Display, space: Spaces.Space)? {
+        for display in displays {
+            let displaySpaces = spaces.filter { $0.displayUUID == display.uuid }
+            let frames = Geometry.tileFrames(below: transform.map(display.frame), fullScreen: displaySpaces.map(\.isFullScreen))
+            if let index = frames.firstIndex(where: { $0.contains(location) }), !displaySpaces[index].isFullScreen {
+                return (display, displaySpaces[index])
+            }
+        }
+        return nil
+    }
+
+    /// 데스크탑 타일에 놓기: 다른 모니터의 창이면 AX로 그 모니터에 먼저 옮기고, 지도를 닫은 뒤
+    /// 목표가 그 모니터의 현재 데스크탑이 아니면 창을 앞으로 올리고 제목 막대를 붙잡은 채 전환한다.
+    private func dropOnTile(_ window: Windows.Window, display: Displays.Display, space: Spaces.Space) {
+        MapPanel.shared.close()
+        Task {
+            var frame = window.frame
+            if !display.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) {
+                let onDisplay = Geometry.dropFrame(zone: .free, window: CGRect(origin: display.visibleFrame.origin, size: frame.size),
+                                                   visible: display.visibleFrame)
+                guard let moved = Windows.move(window, to: onDisplay) else { return }
+                frame = moved
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+            if !space.isCurrent {
+                // 제목 막대가 다른 창에 가려져 있으면 그 창이 잡히므로 먼저 앞으로 올린다
+                Windows.raise(window)
+                try? await Task.sleep(for: .milliseconds(300))
+                await Spaces.carry(windowFrame: frame, to: space)
+            }
         }
     }
 
@@ -153,15 +191,24 @@ struct WindowBox: View {
 /// 모니터 아래의 Space 타일 줄. 누르면 지도를 닫고 그 Space로 전환한다.
 struct SpaceTiles: View {
     let spaces: [Spaces.Space]
+    /// 창을 끌어 이 타일 위에 있으면 그 Space id
+    let dropTarget: Int?
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Geometry.tileSpacing) {
             ForEach(Array(spaces.enumerated()), id: \.element.id) { index, space in
                 Button {
                     MapPanel.shared.close()
                     Spaces.switchTo(space)
                 } label: {
                     tile(space, number: spaces[...index].filter { !$0.isFullScreen }.count)
+                        .overlay {
+                            if dropTarget == space.id {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                                    .padding(-3)
+                            }
+                        }
                 }
                 .buttonStyle(.plain)
                 .help(space.isFullScreen
@@ -178,20 +225,20 @@ struct SpaceTiles: View {
         if space.isFullScreen {
             Text("전체 화면")
                 .font(.caption)
-                .frame(width: 64, height: 20)
+                .frame(width: Geometry.tileWidth(fullScreen: true), height: 20)
                 .background(Color.purple.opacity(space.isCurrent ? 0.5 : 0.15), in: shape)
                 .overlay(shape.strokeBorder(.purple))
         } else if space.isCurrent {
             Text("\(number)")
                 .font(.caption)
                 .foregroundStyle(.background)
-                .frame(width: 40, height: 20)
+                .frame(width: Geometry.tileWidth(fullScreen: false), height: 20)
                 .background(.primary, in: shape)
         } else {
             Text("\(number)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .frame(width: 40, height: 20)
+                .frame(width: Geometry.tileWidth(fullScreen: false), height: 20)
                 .overlay(shape.strokeBorder(.secondary))
         }
     }

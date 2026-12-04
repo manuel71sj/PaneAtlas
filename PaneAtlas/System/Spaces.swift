@@ -48,4 +48,25 @@ enum Spaces {
             event.post(tap: .cghidEventTap)
         }
     }
+
+    /// 창 제목 막대를 붙잡은 채 「데스크탑 n으로 전환」을 보내 창을 그 데스크탑으로 옮긴다(0단계 8번).
+    /// windowFrame은 전역 왼쪽 위 원점 좌표. 옮기는 동안 포인터가 움직이고 그 모니터도 목표 데스크탑으로 넘어간다.
+    static func carry(windowFrame frame: CGRect, to space: Space) async {
+        let grip = CGPoint(x: frame.midX, y: frame.minY + 12)
+        let dragged = CGPoint(x: grip.x + 5, y: grip.y)
+        let source = CGEventSource(stateID: .hidSystemState)
+        func mouse(_ type: CGEventType, _ point: CGPoint) {
+            CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: .left)!
+                .post(tap: .cghidEventTap)
+        }
+        mouse(.mouseMoved, grip)
+        try? await Task.sleep(for: .milliseconds(200))
+        mouse(.leftMouseDown, grip)
+        try? await Task.sleep(for: .milliseconds(200))
+        mouse(.leftMouseDragged, dragged)
+        try? await Task.sleep(for: .milliseconds(200))
+        switchTo(space)
+        try? await Task.sleep(for: .seconds(1))
+        mouse(.leftMouseUp, dragged)
+    }
 }
