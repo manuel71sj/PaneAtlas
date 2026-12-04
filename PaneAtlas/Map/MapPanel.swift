@@ -18,6 +18,13 @@ final class MapPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
+        // 지도가 열린 채 모니터가 연결·해제되면 다시 그린다
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                if let self, self.isVisible { self.show() }
+            }
+        }
     }
 
     override var canBecomeKey: Bool { true }
@@ -49,8 +56,13 @@ final class MapPanel: NSPanel {
     func toggle() {
         if isVisible {
             close()
-            return
+        } else {
+            show()
         }
+    }
+
+    /// 마우스가 있는 모니터 가운데에 열고, 모니터·창·Space를 새로 읽어 그린다
+    private func show() {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.screens[0]
         let visible = screen.visibleFrame
