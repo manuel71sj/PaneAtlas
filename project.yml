@@ -15,6 +15,12 @@ targets:
     platform: macOS
     sources:
       - PaneAtlas
+    info:
+      path: PaneAtlas/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.paneatlas.mac
+            CFBundleURLSchemes: [paneatlas]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.paneatlas.mac

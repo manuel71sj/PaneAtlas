@@ -53,3 +53,4 @@ playground.xcworkspace
 
 # xcodegen 생성물 (project.yml만 커밋)
 *.xcodeproj/
+PaneAtlas/Info.plist

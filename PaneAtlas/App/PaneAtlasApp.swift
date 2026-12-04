@@ -25,4 +25,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             RuleStore.shared.start()
         }
     }
+
+    /// paneatlas:// URL로 부른 명령
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated {
+            for url in urls {
+                URLCommand.parse(url)?.run()
+            }
+        }
+    }
 }

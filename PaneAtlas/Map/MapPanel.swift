@@ -62,7 +62,7 @@ final class MapPanel: NSPanel {
     }
 
     /// 마우스가 있는 모니터 가운데에 열고, 모니터·창·Space를 새로 읽어 그린다
-    private func show() {
+    func show() {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.screens[0]
         let visible = screen.visibleFrame
