@@ -18,6 +18,10 @@ struct MapView: View {
     /// 앱 줄에서 끌고 있는 앱과 마우스 위치(지도 좌표)
     @State private var appDrag: (pid: pid_t, location: CGPoint)?
     @State private var query = ""
+    /// 앱이 크기 변경을 거부해 실제 위치가 목표와 다를 때, 그 창이 있는 모니터의 UUID(2초 동안 표시)
+    @State private var refusedDisplay: String?
+    /// 표시할 때마다 올려, 앞선 타이머가 뒤 표시를 일찍 지우지 않게 한다
+    @State private var refusedCount = 0
     /// 지도 아래 앱 줄의 높이
     private let appRowHeight: CGFloat = 44
 
@@ -92,6 +96,7 @@ struct MapView: View {
                                            let index = windows.firstIndex(where: { $0.id == window.id }) {
                                             if moved != window.frame { MoveHistory.steps.append([(window, window.frame)]) }
                                             windows[index] = window.with(frame: moved)
+                                            noteIfRefused(target: frame, actual: moved)
                                         }
                                         drag = nil
                                     }
@@ -116,6 +121,16 @@ struct MapView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .offset(x: rect.minX, y: rect.minY - 18)
+                        if refusedDisplay == display.uuid {
+                            Text("크기 변경 거부됨 · 실제 위치 반영")
+                                .font(.caption)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(.orange.opacity(0.9), in: Capsule())
+                                .frame(width: rect.width)
+                                .offset(x: rect.minX, y: rect.minY + 8)
+                                .zIndex(5)
+                        }
                         SpaceTiles(spaces: spaces.filter { $0.displayUUID == display.uuid },
                                    dropTarget: drag.flatMap { tileTarget($0.location, transform)?.space.id })
                             .offset(x: rect.minX, y: rect.maxY + 6)
@@ -192,7 +207,22 @@ struct MapView: View {
             if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
                 if moved != window.frame { step.append((window, window.frame)) }
                 windows[index] = window.with(frame: moved)
+                noteIfRefused(target: frame, actual: moved)
             }
+        }
+    }
+
+    /// 옮긴 뒤 실제 프레임이 목표와 1pt 넘게 다르면(앱이 크기 변경을 거부) 그 모니터에 2초 동안 표시한다
+    private func noteIfRefused(target: CGRect, actual: CGRect) {
+        let differs = abs(target.minX - actual.minX) > 1 || abs(target.minY - actual.minY) > 1
+            || abs(target.width - actual.width) > 1 || abs(target.height - actual.height) > 1
+        guard differs, let display = displays.first(where: { $0.frame.contains(CGPoint(x: actual.midX, y: actual.midY)) }) else { return }
+        refusedDisplay = display.uuid
+        refusedCount += 1
+        let count = refusedCount
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if refusedCount == count { refusedDisplay = nil }
         }
     }
 
@@ -203,6 +233,7 @@ struct MapView: View {
         for (window, frame) in step {
             if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
                 windows[index] = windows[index].with(frame: moved)
+                noteIfRefused(target: frame, actual: moved)
             }
         }
         return true
