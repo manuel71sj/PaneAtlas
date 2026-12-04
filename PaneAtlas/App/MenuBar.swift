@@ -18,6 +18,12 @@ struct MenuBar: View {
             }
         }
         .disabled(LayoutStore.shared.layouts.isEmpty)
+        Menu("워크스페이스") {
+            ForEach(WorkspaceStore.shared.workspaces) { workspace in
+                Button(workspace.name) { WorkspaceStore.shared.switchTo(workspace) }
+            }
+        }
+        .disabled(WorkspaceStore.shared.workspaces.isEmpty)
         Divider()
         Button("설정…") {
             NSApp.activate()

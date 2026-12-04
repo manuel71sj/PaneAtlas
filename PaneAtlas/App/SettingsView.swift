@@ -18,8 +18,81 @@ struct SettingsView: View {
             GeneralSettings().tabItem { Text("일반") }
             LayoutSettings().tabItem { Text("레이아웃") }
             RuleSettings().tabItem { Text("배치 규칙") }
+            WorkspaceSettings().tabItem { Text("워크스페이스") }
         }
         .frame(width: 460)
+    }
+}
+
+/// 워크스페이스 만들기·편집·삭제
+private struct WorkspaceSettings: View {
+    @State private var newName = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                TextField("새 워크스페이스 이름", text: $newName)
+                Button("추가") {
+                    let name = newName.trimmingCharacters(in: .whitespaces)
+                    if !name.isEmpty { WorkspaceStore.shared.add(name: name) }
+                    newName = ""
+                }
+            }
+            ForEach(WorkspaceStore.shared.workspaces) { workspace in
+                WorkspaceRow(workspace: workspace)
+                Divider()
+            }
+            Text("메뉴 막대의 「워크스페이스」에서 고르면 꺼져 있는 앱을 켜고 레이아웃을 적용합니다.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 워크스페이스 하나: 레이아웃 고르기, 앱 추가·빼기, 삭제
+private struct WorkspaceRow: View {
+    let workspace: Workspace
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(workspace.name).bold()
+                Spacer()
+                Button("삭제") { WorkspaceStore.shared.delete(workspace) }
+            }
+            Picker("레이아웃", selection: Binding(get: { workspace.layoutName ?? "" }, set: { name in
+                var updated = workspace
+                updated.layoutName = name.isEmpty ? nil : name
+                WorkspaceStore.shared.update(updated)
+            })) {
+                Text("없음").tag("")
+                ForEach(LayoutStore.shared.layouts) { Text($0.name).tag($0.name) }
+            }
+            HStack {
+                ForEach(workspace.apps, id: \.self) { app in
+                    Button("\(app.name) ✕") {
+                        var updated = workspace
+                        updated.apps.removeAll { $0 == app }
+                        WorkspaceStore.shared.update(updated)
+                    }
+                }
+                Menu("앱 추가") {
+                    ForEach(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }, id: \.processIdentifier) { running in
+                        if let bundleID = running.bundleIdentifier {
+                            Button(running.localizedName ?? bundleID) {
+                                var updated = workspace
+                                let app = Workspace.App(bundleID: bundleID, name: running.localizedName ?? bundleID)
+                                if !updated.apps.contains(app) { updated.apps.append(app) }
+                                WorkspaceStore.shared.update(updated)
+                            }
+                        }
+                    }
+                }
+                .fixedSize()
+            }
+        }
     }
 }
 
