@@ -1,5 +1,12 @@
 import SwiftUI
 
+/// 지도에서 한 위치·크기 이동 기록. 앱이 켜져 있는 동안 메모리에만 둔다. 한 단계 = 옮긴 창들과 옮기기 전 프레임.
+/// 다른 Space로 옮긴 것은 기록하지 않는다.
+@MainActor
+enum MoveHistory {
+    static var steps: [[(window: Windows.Window, frame: CGRect)]] = []
+}
+
 /// 지도 패널의 내용: 머리줄과 모니터 지도
 struct MapView: View {
     let displays: [Displays.Display]
@@ -83,6 +90,7 @@ struct MapView: View {
                                         } else if let frame = target(window, value.translation, value.location, transform),
                                            let moved = Windows.move(window, to: frame),
                                            let index = windows.firstIndex(where: { $0.id == window.id }) {
+                                            if moved != window.frame { MoveHistory.steps.append([(window, window.frame)]) }
                                             windows[index] = window.with(frame: moved)
                                         }
                                         drag = nil
@@ -167,11 +175,14 @@ struct MapView: View {
         .onAppear {
             searchFocused = true
             MapPanel.shared.focusSearch = { searchFocused = true }
+            MapPanel.shared.undo = undo
         }
     }
 
     /// 그 앱의 현재 Space 창 가운데 다른 모니터에 있는 창을 이 모니터로 모은다. 모니터 안 상대 위치를 유지한다
     private func gather(pid: pid_t, to display: Displays.Display) {
+        var step: [(window: Windows.Window, frame: CGRect)] = []
+        defer { if !step.isEmpty { MoveHistory.steps.append(step) } }
         for window in windows where window.pid == pid {
             let center = CGPoint(x: window.frame.midX, y: window.frame.midY)
             guard !display.frame.contains(center) else { continue }
@@ -179,9 +190,22 @@ struct MapView: View {
             let frame = Geometry.gatherFrame(window.frame, sourceOrigin: source?.visibleFrame.origin ?? window.frame.origin,
                                              visible: display.visibleFrame)
             if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
+                if moved != window.frame { step.append((window, window.frame)) }
                 windows[index] = window.with(frame: moved)
             }
         }
+    }
+
+    /// ⌘Z: 마지막 이동 단계를 옮기기 전 프레임으로 되돌린다. 검색 칸에 글자가 있으면 글자 되돌리기에 맡긴다(false)
+    private func undo() -> Bool {
+        guard query.isEmpty else { return false }
+        guard let step = MoveHistory.steps.popLast() else { return true }
+        for (window, frame) in step {
+            if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
+                windows[index] = windows[index].with(frame: moved)
+            }
+        }
+        return true
     }
 
     /// 마우스 아래의 데스크탑 타일(전체 화면 타일은 놓을 곳이 아님)
@@ -206,6 +230,8 @@ struct MapView: View {
                 let onDisplay = Geometry.dropFrame(zone: .free, window: CGRect(origin: display.visibleFrame.origin, size: frame.size),
                                                    visible: display.visibleFrame)
                 guard let moved = Windows.move(window, to: onDisplay) else { return }
+                // 그 모니터의 현재 데스크탑이면 위치 이동이므로 되돌리기 기록에 넣는다
+                if space.isCurrent && moved != window.frame { MoveHistory.steps.append([(window, window.frame)]) }
                 frame = moved
                 try? await Task.sleep(for: .milliseconds(300))
             }
