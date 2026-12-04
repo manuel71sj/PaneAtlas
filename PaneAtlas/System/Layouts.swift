@@ -107,6 +107,8 @@ final class LayoutStore {
                     if let layout = self.layouts.first(where: { $0.autoRestore == true && Set($0.displays ?? []) == current }) {
                         self.restore(layout)
                     }
+                    // 자동화 규칙이 자동 복원보다 나중에 실행돼 우선한다
+                    Automations.displaysChanged(count: current.count)
                 }
             }
         }

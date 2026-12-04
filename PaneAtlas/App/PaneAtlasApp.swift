@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             permission.start()
             LayoutStore.shared.startAutoRestore()
             RuleStore.shared.start()
+            Automations.start()
         }
     }
 
