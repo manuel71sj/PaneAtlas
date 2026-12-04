@@ -7,6 +7,9 @@ PaneAtlas는 `paneatlas://` URL로 부를 수 있다. 터미널·AppleScript·�
 | 지도 열기 | `paneatlas://open` | `paneatlas open` |
 | 레이아웃 적용 | `paneatlas://layout/apply?name=desk-4` | `paneatlas layout apply desk-4` |
 | 워크스페이스 전환 | `paneatlas://workspace/switch?name=coding` | `paneatlas workspace switch coding` |
+| 마우스가 있는 모니터의 창을 격자로 정리 | `paneatlas://tile?display=current` | `paneatlas tile` |
+
+격자 정리는 단축키 ⌃⌥T와 지도의 모니터 우클릭 메뉴 「이 모니터의 창을 격자로 정리」로도 부른다. 지도에서 정리한 것은 ⌘Z로 되돌린다.
 
 이름에 공백이나 한글이 있으면 터미널 명령은 따옴표로 감싼다(`paneatlas layout apply "책상 4대"`). 스크립트가 URL 인코딩을 한다.
 

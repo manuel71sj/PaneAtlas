@@ -75,6 +75,10 @@ struct MapView: View {
                         RoundedRectangle(cornerRadius: 4)
                             .strokeBorder(.secondary, lineWidth: 1)
                             .frame(width: rect.width, height: rect.height)
+                            .contentShape(Rectangle())
+                            .contextMenu {
+                                Button("이 모니터의 창을 격자로 정리") { tile(display) }
+                            }
                             .offset(x: rect.minX, y: rect.minY)
                     }
                     // 뒤에 있는 창부터 그려 앞 창이 위에 오게 한다. 끄는 창은 맨 위에 둔다
@@ -263,6 +267,18 @@ struct MapView: View {
             }
         }
         return step
+    }
+
+    /// 이 모니터의 창을 격자로 정리하고 ⌘Z 한 단계로 기록한다. 옮긴 직후 CGWindowList는 늦으므로 AX 프레임으로 지도를 고친다
+    private func tile(_ display: Displays.Display) {
+        let result = Tiling.tile(display)
+        guard !result.isEmpty else { return }
+        MoveHistory.steps.append(result.map { ($0.window, $0.window.frame) })
+        for (window, moved) in result {
+            if let index = windows.firstIndex(where: { $0.id == window.id }) {
+                windows[index] = window.with(frame: moved)
+            }
+        }
     }
 
     /// ⌘Z: 마지막 이동 단계를 옮기기 전 프레임으로 되돌린다. 검색 칸에 글자가 있으면 글자 되돌리기에 맡긴다(false)

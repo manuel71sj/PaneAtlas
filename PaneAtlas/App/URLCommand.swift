@@ -8,6 +8,8 @@ enum URLCommand: Equatable {
     case applyLayout(String)
     /// paneatlas://workspace/switch?name=…
     case switchWorkspace(String)
+    /// paneatlas://tile?display=current — 마우스가 있는 모니터의 창을 격자로 정리
+    case tile
 
     /// URL을 명령으로 바꾼다. 모르는 명령이거나 이름이 없으면 nil
     static func parse(_ url: URL) -> URLCommand? {
@@ -21,6 +23,8 @@ enum URLCommand: Equatable {
             return .applyLayout(name)
         case ["workspace", "switch"] where !name.isEmpty:
             return .switchWorkspace(name)
+        case ["tile"]:
+            return .tile
         default:
             return nil
         }
@@ -38,6 +42,10 @@ enum URLCommand: Equatable {
         case .switchWorkspace(let name):
             if let workspace = WorkspaceStore.shared.workspaces.first(where: { $0.name == name }) {
                 WorkspaceStore.shared.switchTo(workspace)
+            }
+        case .tile:
+            if let display = Tiling.mouseDisplay() {
+                Tiling.tile(display)
             }
         }
     }

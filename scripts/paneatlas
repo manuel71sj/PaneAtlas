@@ -3,20 +3,21 @@
 #   paneatlas open
 #   paneatlas layout apply <이름>
 #   paneatlas workspace switch <이름>
+#   paneatlas tile        (마우스가 있는 모니터의 창을 격자로 정리)
 #
 # Raycast Script Command로도 쓴다(이 폴더를 Raycast의 Script Directory로 추가).
 # @raycast.schemaVersion 1
 # @raycast.title PaneAtlas
 # @raycast.mode silent
 # @raycast.packageName PaneAtlas
-# @raycast.argument1 { "type": "text", "placeholder": "open · layout · workspace" }
+# @raycast.argument1 { "type": "text", "placeholder": "open · layout · workspace · tile" }
 # @raycast.argument2 { "type": "text", "placeholder": "apply · switch", "optional": true }
 # @raycast.argument3 { "type": "text", "placeholder": "이름", "optional": true }
 
 set -euo pipefail
 
 if [ $# -eq 0 ] || [ -z "$1" ]; then
-  echo "사용법: paneatlas open | paneatlas layout apply <이름> | paneatlas workspace switch <이름>" >&2
+  echo "사용법: paneatlas open | paneatlas layout apply <이름> | paneatlas workspace switch <이름> | paneatlas tile" >&2
   exit 1
 fi
 

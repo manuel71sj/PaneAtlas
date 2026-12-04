@@ -17,6 +17,19 @@ enum Geometry {
                       width: width, height: height)
     }
 
+    /// 타일링 격자. 창 개수로 열·행을 정해(2개 2×1, 3~4개 2×2, 5~6개 3×2 …) 위→아래, 왼→오른쪽 칸을 돌려준다
+    static func tilingFrames(count: Int, visible: CGRect) -> [CGRect] {
+        guard count > 0 else { return [] }
+        let columns = Int(ceil(sqrt(Double(count))))
+        let rows = Int(ceil(Double(count) / Double(columns)))
+        let width = visible.width / CGFloat(columns)
+        let height = visible.height / CGFloat(rows)
+        return (0..<count).map { index in
+            CGRect(x: visible.minX + CGFloat(index % columns) * width, y: visible.minY + CGFloat(index / columns) * height,
+                   width: width, height: height)
+        }
+    }
+
     /// Space 타일 크기와 간격(그림 2). 데스크탑 40×20, 전체 화면 64×20, 간격 6, 모니터 아래 6pt
     static let tileSpacing: CGFloat = 6
     static func tileWidth(fullScreen: Bool) -> CGFloat { fullScreen ? 64 : 40 }

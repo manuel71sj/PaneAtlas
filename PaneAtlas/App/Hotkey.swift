@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 
 /// 설정한 수식 키만 눌렀다 뗀 동작이 0.3초 안에 두 번 오면 감지한다.
 /// 그 사이에 다른 키(⌘C의 C 등)나 다른 수식 키가 섞이면 세지 않는다.
@@ -12,11 +13,13 @@ enum Hotkey {
     private static var mixed = false
     private static var lastRelease: TimeInterval = 0
     private static var onDoubleTap: () -> Void = {}
+    private static var onTile: () -> Void = {}
 
     /// 앱이 실행을 마친 뒤 부른다. App.init에서 등록하면 앱이 마우스·키 이벤트를 전혀 받지 못한다.
     /// 앱이 앞에 있을 때(패널이 키 창일 때)는 전역 모니터가 이벤트를 받지 못하므로 로컬 모니터도 둔다.
-    static func start(onDoubleTap: @escaping () -> Void) {
+    static func start(onDoubleTap: @escaping () -> Void, onTile: @escaping () -> Void) {
         self.onDoubleTap = onDoubleTap
+        self.onTile = onTile
         let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown]
         NSEvent.addGlobalMonitorForEvents(matching: mask) { event in
             MainActor.assumeIsolated { handle(event) }
@@ -25,6 +28,19 @@ enum Hotkey {
             MainActor.assumeIsolated { handle(event) }
             return event
         }
+        registerTile()
+    }
+
+    /// ⌃⌥T: 격자 정리. 이 Mac에서 ⌃⌥T 키 이벤트가 전역 모니터까지 오지 않아(실측) 시스템 전역 단축키로 등록한다
+    private static func registerTile() {
+        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
+            MainActor.assumeIsolated { Hotkey.onTile() }
+            return noErr
+        }, 1, &spec, nil, nil)
+        var ref: EventHotKeyRef?
+        RegisterEventHotKey(UInt32(kVK_ANSI_T), UInt32(controlKey | optionKey), EventHotKeyID(signature: 0x50415454, id: 1),
+                            GetApplicationEventTarget(), 0, &ref)
     }
 
     private static var modifier: NSEvent.ModifierFlags {

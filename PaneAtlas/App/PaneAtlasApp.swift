@@ -19,7 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
-            Hotkey.start { MapPanel.shared.toggle() }
+            Hotkey.start(onDoubleTap: { MapPanel.shared.toggle() },
+                         onTile: { if let display = Tiling.mouseDisplay() { Tiling.tile(display) } })
             permission.start()
             LayoutStore.shared.startAutoRestore()
             RuleStore.shared.start()
