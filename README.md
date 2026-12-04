@@ -4,13 +4,35 @@
 
 ## 설치
 
-[Releases](https://github.com/manuel71sj/PaneAtlas/releases)에서 `PaneAtlas-vX.Y.Z.zip`을 받아 풀고 `PaneAtlas.app`을 응용 프로그램 폴더로 옮긴다. ad-hoc 서명이라 처음에는 Gatekeeper가 막으므로 격리 표시를 지운다.
+### 릴리즈 받기
+
+1. [Releases](https://github.com/manuel71sj/PaneAtlas/releases)에서 `PaneAtlas-vX.Y.Z.zip`을 받아 푼다.
+2. `PaneAtlas.app`을 응용 프로그램 폴더(`/Applications`)로 옮긴다.
+3. 아래 「격리 해제」를 한 뒤 실행한다.
+
+새 버전으로 바꿀 때도 격리 해제를 다시 하고, 손쉬운 사용 목록에서 PaneAtlas를 지운 뒤 다시 추가한다.
+
+### 격리 해제 (Gatekeeper 우회)
+
+> [!IMPORTANT]
+> 릴리즈 앱은 Apple 공증 없이 ad-hoc 서명만 되어 있다. 인터넷에서 받은 파일에는 격리 표시(`com.apple.quarantine`)가 붙어, 그대로 열면 「Apple이 확인할 수 없음」 또는 「손상되었기 때문에 열 수 없음」 경고가 뜨고 실행되지 않는다.
+
+터미널에서 격리 표시를 지운다.
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/PaneAtlas.app
 ```
 
-새 버전으로 바꾸면 손쉬운 사용 목록에서 PaneAtlas를 지우고 다시 추가해야 한다.
+- `-d`는 속성을 지우고 `-r`은 앱 번들 안 파일 전체에 적용한다.
+- 아래 명령의 출력에 `com.apple.quarantine`이 없으면 해제된 것이다.
+
+```bash
+xattr /Applications/PaneAtlas.app
+```
+
+터미널을 쓰지 않으려면 앱을 한 번 열어 경고가 뜬 뒤, 시스템 설정 → 개인정보 보호 및 보안 맨 아래의 「그래도 열기」를 누른다.
+
+### 직접 빌드
 
 직접 빌드하려면 macOS 27 이상, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)이 필요하다.
 
@@ -19,6 +41,8 @@ xcodegen generate
 xcodebuild -project PaneAtlas.xcodeproj -scheme PaneAtlas -configuration Debug -derivedDataPath build build
 open build/Build/Products/Debug/PaneAtlas.app
 ```
+
+### 처음 실행
 
 처음 실행하면 아래 두 가지가 꺼져 있을 때 안내 창이 뜬다. 메뉴 막대에서도 상태를 볼 수 있다.
 
