@@ -4,7 +4,15 @@
 
 ## 설치
 
-macOS 27 이상, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)이 필요하다.
+[Releases](https://github.com/manuel71sj/PaneAtlas/releases)에서 `PaneAtlas-vX.Y.Z.zip`을 받아 풀고 `PaneAtlas.app`을 응용 프로그램 폴더로 옮긴다. ad-hoc 서명이라 처음에는 Gatekeeper가 막으므로 격리 표시를 지운다.
+
+```bash
+xattr -dr com.apple.quarantine /Applications/PaneAtlas.app
+```
+
+새 버전으로 바꾸면 손쉬운 사용 목록에서 PaneAtlas를 지우고 다시 추가해야 한다.
+
+직접 빌드하려면 macOS 27 이상, Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)이 필요하다.
 
 ```bash
 xcodegen generate
@@ -123,6 +131,15 @@ ln -sf "$PWD/scripts/paneatlas" ~/.local/bin/paneatlas
 ## 저장 위치
 
 `~/Library/Application Support/PaneAtlas/`에 `layouts.json`(레이아웃), `rules.json`(배치 규칙), `workspaces.json`(워크스페이스), `automations.json`(자동화 규칙)을 둔다. 지도를 여는 키와 모니터별 격자는 UserDefaults에 둔다.
+
+## 릴리즈
+
+main의 커밋에 `v1.0.0` 형식 태그를 push하면 GitHub Actions(`.github/workflows/release.yml`)가 빌드해 Releases에 `PaneAtlas-v1.0.0.zip`과 릴리즈 노트를 올린다. 앱 버전은 태그에서 `v`를 뺀 값이다. 릴리즈 노트는 이전 `v` 태그 이후 커밋 제목을 기능·수정·기타로 나눈 것이다(`scripts/release-notes.sh`).
+
+```bash
+git tag v1.0.0 main
+git push origin v1.0.0
+```
 
 ## 알려진 문제
 

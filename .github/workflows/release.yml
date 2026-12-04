@@ -1,0 +1,38 @@
+# v1.0.0 형식의 태그를 push하면 빌드해서 릴리즈 노트와 함께 Releases에 올린다
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # 배포 대상이 macOS 27이라 Xcode 27 이미지가 필요하다(macos-latest는 macOS 26)
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: main에 있는 커밋인지 확인
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: 빌드
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          # CI에는 개발 인증서가 없어 ad-hoc으로 서명한다
+          xcodebuild -project PaneAtlas.xcodeproj -scheme PaneAtlas -configuration Release -derivedDataPath build \
+            MARKETING_VERSION="${GITHUB_REF_NAME#v}" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            build
+          ditto -c -k --keepParent build/Build/Products/Release/PaneAtlas.app "PaneAtlas-$GITHUB_REF_NAME.zip"
+
+      - name: 릴리즈 등록
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/release-notes.sh "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" "PaneAtlas-$GITHUB_REF_NAME.zip" --title "$GITHUB_REF_NAME" --notes-file notes.md
