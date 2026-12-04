@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Hotkey.start { MapPanel.shared.toggle() }
             permission.start()
             LayoutStore.shared.startAutoRestore()
+            RuleStore.shared.start()
         }
     }
 }

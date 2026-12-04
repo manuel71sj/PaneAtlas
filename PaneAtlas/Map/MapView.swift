@@ -85,6 +85,9 @@ struct MapView: View {
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX + moved.width, y: rect.minY + moved.height)
                             .zIndex(drag?.id == window.id ? 1 : 0)
+                            .contextMenu {
+                                Button("이 자리를 \(window.appName) 규칙으로") { RuleStore.shared.set(from: window) }
+                            }
                             .gesture(
                                 DragGesture(minimumDistance: 3, coordinateSpace: .named("map"))
                                     .onChanged { drag = (window.id, $0.translation, $0.location) }

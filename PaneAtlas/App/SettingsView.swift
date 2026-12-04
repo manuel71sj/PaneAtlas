@@ -17,8 +17,35 @@ struct SettingsView: View {
         TabView {
             GeneralSettings().tabItem { Text("일반") }
             LayoutSettings().tabItem { Text("레이아웃") }
+            RuleSettings().tabItem { Text("배치 규칙") }
         }
         .frame(width: 460)
+    }
+}
+
+/// 앱별 배치 규칙 목록과 삭제
+private struct RuleSettings: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if RuleStore.shared.rules.isEmpty {
+                Text("정한 규칙이 없습니다. 지도에서 창 상자를 우클릭해 「이 자리를 … 규칙으로」를 고릅니다.")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(RuleStore.shared.rules) { rule in
+                HStack {
+                    Text(rule.appName)
+                    Text(Displays.list().first { $0.uuid == rule.displayUUID }.map { "모니터 \($0.number) · \($0.name)" } ?? "연결되지 않은 모니터")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("삭제") { RuleStore.shared.delete(rule) }
+                }
+            }
+            Text("규칙이 있는 앱을 실행하면 첫 창을 정한 모니터의 정한 자리에 둡니다.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
