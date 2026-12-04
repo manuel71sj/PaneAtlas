@@ -18,6 +18,8 @@ struct MapView: View {
     /// 앱 줄에서 끌고 있는 앱과 마우스 위치(지도 좌표)
     @State private var appDrag: (pid: pid_t, location: CGPoint)?
     @State private var query = ""
+    /// ⇧+클릭으로 고른 창. 고른 창 하나를 끌어 놓으면 함께 옮긴다
+    @State private var selection = Set<CGWindowID>()
     /// 앱이 크기 변경을 거부해 실제 위치가 목표와 다를 때, 그 창이 있는 모니터의 UUID(2초 동안 표시)
     @State private var refusedDisplay: String?
     /// 표시할 때마다 올려, 앞선 타이머가 뒤 표시를 일찍 지우지 않게 한다
@@ -81,12 +83,21 @@ struct MapView: View {
                         let moved = drag?.id == window.id ? drag!.translation : .zero
                         WindowBox(window: window,
                                   highlight: window.id == matches.first?.id ? .target
-                                      : matches.contains { $0.id == window.id } ? .match : .none)
+                                      : matches.contains { $0.id == window.id } ? .match : .none,
+                                  selected: selection.contains(window.id))
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX + moved.width, y: rect.minY + moved.height)
                             .zIndex(drag?.id == window.id ? 1 : 0)
                             .contextMenu {
                                 Button("이 자리를 \(window.appName) 규칙으로") { RuleStore.shared.set(from: window) }
+                            }
+                            .onTapGesture {
+                                // ⇧+클릭은 고르기·풀기, 그냥 클릭은 선택을 비운다
+                                if NSEvent.modifierFlags.contains(.shift) {
+                                    if selection.remove(window.id) == nil { selection.insert(window.id) }
+                                } else {
+                                    selection.removeAll()
+                                }
                             }
                             .gesture(
                                 DragGesture(minimumDistance: 3, coordinateSpace: .named("map"))
@@ -97,9 +108,16 @@ struct MapView: View {
                                         } else if let frame = target(window, value.translation, value.location, transform),
                                            let moved = Windows.move(window, to: frame),
                                            let index = windows.firstIndex(where: { $0.id == window.id }) {
-                                            if moved != window.frame { MoveHistory.steps.append([(window, window.frame)]) }
+                                            var step: [(window: Windows.Window, frame: CGRect)] = []
+                                            if moved != window.frame { step.append((window, window.frame)) }
                                             windows[index] = window.with(frame: moved)
                                             noteIfRefused(target: frame, actual: moved)
+                                            // 고른 창을 끌었으면 나머지 고른 창도 놓은 모니터로(모니터 안 상대 위치 유지)
+                                            if selection.contains(window.id),
+                                               let display = displays.first(where: { transform.map($0.frame).contains(value.location) }) {
+                                                step += carrySelection(except: window.id, to: display)
+                                            }
+                                            if !step.isEmpty { MoveHistory.steps.append(step) }
                                         }
                                         drag = nil
                                     }
@@ -229,6 +247,24 @@ struct MapView: View {
         }
     }
 
+    /// 고른 창 가운데 except가 아닌 창을 이 모니터로 옮긴다. 이미 그 모니터에 있으면 그대로. 되돌리기 기록을 돌려준다
+    private func carrySelection(except id: CGWindowID, to display: Displays.Display) -> [(window: Windows.Window, frame: CGRect)] {
+        var step: [(window: Windows.Window, frame: CGRect)] = []
+        for window in windows where selection.contains(window.id) && window.id != id {
+            let center = CGPoint(x: window.frame.midX, y: window.frame.midY)
+            guard !display.frame.contains(center) else { continue }
+            let source = displays.first { $0.frame.contains(center) }
+            let frame = Geometry.gatherFrame(window.frame, sourceOrigin: source?.visibleFrame.origin ?? window.frame.origin,
+                                             visible: display.visibleFrame)
+            if let moved = Windows.move(window, to: frame), let index = windows.firstIndex(where: { $0.id == window.id }) {
+                if moved != window.frame { step.append((window, window.frame)) }
+                windows[index] = window.with(frame: moved)
+                noteIfRefused(target: frame, actual: moved)
+            }
+        }
+        return step
+    }
+
     /// ⌘Z: 마지막 이동 단계를 옮기기 전 프레임으로 되돌린다. 검색 칸에 글자가 있으면 글자 되돌리기에 맡긴다(false)
     private func undo() -> Bool {
         guard query.isEmpty else { return false }
@@ -304,6 +340,8 @@ struct WindowBox: View {
     let window: Windows.Window
     /// 검색에 맞으면 강조 고리, Enter로 가져올 창은 더 진하게
     let highlight: Highlight
+    /// ⇧+클릭으로 고른 창
+    let selected: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -320,6 +358,15 @@ struct WindowBox: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.background.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
         .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(.tertiary))
+        .overlay {
+            if selected {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(Color.accentColor.opacity(0.15))
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor).padding(3)
+                    }
+            }
+        }
         .overlay {
             if highlight != .none {
                 RoundedRectangle(cornerRadius: 3)
