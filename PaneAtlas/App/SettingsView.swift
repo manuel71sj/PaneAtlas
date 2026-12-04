@@ -11,8 +11,41 @@ enum Grid {
     }
 }
 
-/// 설정 창: 지도를 여는 수식 키, 모니터별 격자
+/// 설정 창: 일반(호출 키·모니터별 격자), 레이아웃
 struct SettingsView: View {
+    var body: some View {
+        TabView {
+            GeneralSettings().tabItem { Text("일반") }
+            LayoutSettings().tabItem { Text("레이아웃") }
+        }
+        .frame(width: 460)
+    }
+}
+
+/// 레이아웃 목록과 삭제
+private struct LayoutSettings: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if LayoutStore.shared.layouts.isEmpty {
+                Text("저장한 레이아웃이 없습니다. 메뉴 막대의 「레이아웃 저장…」으로 저장합니다.")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(LayoutStore.shared.layouts) { layout in
+                HStack {
+                    Text(layout.name)
+                    Text("창 \(layout.entries.count)개").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("삭제") { LayoutStore.shared.delete(layout) }
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 지도를 여는 수식 키, 모니터별 격자
+private struct GeneralSettings: View {
     @AppStorage(Hotkey.modifierKey) private var modifier = "command"
 
     var body: some View {
@@ -37,7 +70,6 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(20)
-        .frame(width: 420)
     }
 }
 
