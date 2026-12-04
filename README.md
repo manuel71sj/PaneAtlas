@@ -168,3 +168,7 @@ git push origin v1.0.0
 ## 알려진 문제
 
 - 단축어 「URL 열기」로 `paneatlas://layout/apply`를 열면 레이아웃이 적용되지 않는다(#26). 터미널·AppleScript·Raycast는 동작한다.
+
+## 라이선스
+
+[MIT](LICENSE)
