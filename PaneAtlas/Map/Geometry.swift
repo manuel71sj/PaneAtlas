@@ -7,6 +7,16 @@ enum Geometry {
         CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
     }
 
+    /// 격자 칸. point가 지도 모니터(monitor) 안에서 놓인 칸을 visible(전역 좌표)에서 같은 칸으로 돌려준다
+    static func gridCell(at point: CGPoint, in monitor: CGRect, columns: Int, rows: Int, visible: CGRect) -> CGRect {
+        let column = min(max(Int((point.x - monitor.minX) / monitor.width * CGFloat(columns)), 0), columns - 1)
+        let row = min(max(Int((point.y - monitor.minY) / monitor.height * CGFloat(rows)), 0), rows - 1)
+        let width = visible.width / CGFloat(columns)
+        let height = visible.height / CGFloat(rows)
+        return CGRect(x: visible.minX + CGFloat(column) * width, y: visible.minY + CGFloat(row) * height,
+                      width: width, height: height)
+    }
+
     /// Space 타일 크기와 간격(그림 2). 데스크탑 40×20, 전체 화면 64×20, 간격 6, 모니터 아래 6pt
     static let tileSpacing: CGFloat = 6
     static func tileWidth(fullScreen: Bool) -> CGFloat { fullScreen ? 64 : 40 }
@@ -31,25 +41,42 @@ enum Geometry {
         return CGRect(x: max(x, visible.minX), y: max(y, visible.minY), width: width, height: height)
     }
 
-    /// 창을 놓은 곳이 지도 모니터의 어느 띠인지. 띠 폭은 지도에서 12pt(써 보고 정함)
-    enum DropZone { case left, right, top, free }
+    /// 창을 놓은 곳이 지도 모니터의 어느 띠인지. 띠 폭은 지도에서 12pt(써 보고 정함).
+    /// 좌·우 띠의 위·아래 1/4 구간은 그 모서리다.
+    enum DropZone { case left, right, top, topLeft, topRight, bottomLeft, bottomRight, free }
 
     static func zone(of point: CGPoint, in monitor: CGRect) -> DropZone {
         let band: CGFloat = 12
-        if point.x < monitor.minX + band { return .left }
-        if point.x > monitor.maxX - band { return .right }
+        let isLeft = point.x < monitor.minX + band
+        if isLeft || point.x > monitor.maxX - band {
+            if point.y < monitor.minY + monitor.height / 4 { return isLeft ? .topLeft : .topRight }
+            if point.y > monitor.maxY - monitor.height / 4 { return isLeft ? .bottomLeft : .bottomRight }
+            return isLeft ? .left : .right
+        }
         if point.y < monitor.minY + band { return .top }
         return .free
     }
 
     /// 놓을 자리. visible: 모니터의 visibleFrame, window: 놓은 자리의 창 프레임(둘 다 전역 왼쪽 위 원점)
-    /// 왼쪽·오른쪽 띠는 반 화면, 위쪽 띠는 전체, 그 밖은 놓은 자리이고 창이 더 크면 모니터에 맞춘다.
-    static func dropFrame(zone: DropZone, window: CGRect, visible: CGRect) -> CGRect {
+    /// 왼쪽·오른쪽 띠는 visible 폭의 sideFraction(1/2·1/3·2/3), 모서리는 1/4, 위쪽 띠는 전체,
+    /// 그 밖은 놓은 자리이고 창이 더 크면 모니터에 맞춘다.
+    static func dropFrame(zone: DropZone, sideFraction: CGFloat = 0.5, window: CGRect, visible: CGRect) -> CGRect {
+        let halfWidth = visible.width / 2
+        let halfHeight = visible.height / 2
         switch zone {
         case .left:
-            return CGRect(x: visible.minX, y: visible.minY, width: visible.width / 2, height: visible.height)
+            return CGRect(x: visible.minX, y: visible.minY, width: visible.width * sideFraction, height: visible.height)
         case .right:
-            return CGRect(x: visible.midX, y: visible.minY, width: visible.width / 2, height: visible.height)
+            return CGRect(x: visible.maxX - visible.width * sideFraction, y: visible.minY,
+                          width: visible.width * sideFraction, height: visible.height)
+        case .topLeft:
+            return CGRect(x: visible.minX, y: visible.minY, width: halfWidth, height: halfHeight)
+        case .topRight:
+            return CGRect(x: visible.midX, y: visible.minY, width: halfWidth, height: halfHeight)
+        case .bottomLeft:
+            return CGRect(x: visible.minX, y: visible.midY, width: halfWidth, height: halfHeight)
+        case .bottomRight:
+            return CGRect(x: visible.midX, y: visible.midY, width: halfWidth, height: halfHeight)
         case .top:
             return visible
         case .free:

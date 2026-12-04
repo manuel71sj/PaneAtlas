@@ -54,3 +54,25 @@ struct DropFrameTests {
         #expect(Geometry.dropFrame(zone: .top, window: window, visible: below) == below)
     }
 }
+
+/// 1/3·2/3·1/4와 격자 칸 계산
+struct SnapTests {
+    // 세로 3280U(주 모니터 아님)의 visibleFrame, 전역 왼쪽 위 원점
+    let vertical = CGRect(x: -6000, y: -1374, width: 2160, height: 3810)
+    let window = CGRect(x: -5000, y: 0, width: 800, height: 600)
+
+    @Test func 좌우_띠의_1_3과_2_3() {
+        #expect(Geometry.dropFrame(zone: .left, sideFraction: 1 / 3, window: window, visible: vertical) == CGRect(x: -6000, y: -1374, width: 720, height: 3810))
+        #expect(Geometry.dropFrame(zone: .right, sideFraction: 2 / 3, window: window, visible: vertical) == CGRect(x: -5280, y: -1374, width: 1440, height: 3810))
+    }
+
+    @Test func 모서리는_1_4() {
+        #expect(Geometry.dropFrame(zone: .bottomRight, window: window, visible: vertical) == CGRect(x: -4920, y: 531, width: 1080, height: 1905))
+    }
+
+    @Test func 세로_모니터_1x3_격자의_가운데_칸() {
+        let monitor = CGRect(x: 0, y: 0, width: 54, height: 96)   // 지도에 그린 세로 모니터
+        let cell = Geometry.gridCell(at: CGPoint(x: 27, y: 48), in: monitor, columns: 1, rows: 3, visible: vertical)
+        #expect(cell == CGRect(x: -6000, y: -104, width: 2160, height: 1270))
+    }
+}

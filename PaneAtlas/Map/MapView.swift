@@ -222,9 +222,18 @@ struct MapView: View {
     private func target(_ window: Windows.Window, _ translation: CGSize, _ location: CGPoint,
                         _ transform: MapTransform) -> CGRect? {
         guard let display = displays.first(where: { transform.map($0.frame).contains(location) }) else { return nil }
-        let zone = Geometry.zone(of: location, in: transform.map(display.frame))
+        let monitor = transform.map(display.frame)
+        let zone = Geometry.zone(of: location, in: monitor)
+        // 띠 안쪽은 격자가 설정된 모니터면 마우스 아래 칸
+        let grid = Grid.of(display.uuid)
+        if zone == .free && (grid.columns > 1 || grid.rows > 1) {
+            return Geometry.gridCell(at: location, in: monitor, columns: grid.columns, rows: grid.rows, visible: display.visibleFrame)
+        }
+        // 좌·우 띠: ⇧ 누른 채면 2/3, ⌥면 1/3
+        let modifiers = NSEvent.modifierFlags
+        let fraction: CGFloat = modifiers.contains(.shift) ? 2 / 3 : modifiers.contains(.option) ? 1 / 3 : 1 / 2
         let dropped = window.frame.offsetBy(dx: translation.width / transform.scale, dy: translation.height / transform.scale)
-        return Geometry.dropFrame(zone: zone, window: dropped, visible: display.visibleFrame)
+        return Geometry.dropFrame(zone: zone, sideFraction: fraction, window: dropped, visible: display.visibleFrame)
     }
 }
 

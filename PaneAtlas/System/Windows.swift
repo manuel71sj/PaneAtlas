@@ -60,16 +60,29 @@ enum Windows {
         guard let ax else { return nil }
         var origin = frame.origin
         var size = frame.size
+        func setSize() { AXUIElementSetAttributeValue(ax, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!) }
+        func current() -> CGRect {
+            var position: CFTypeRef?
+            var extent: CFTypeRef?
+            AXUIElementCopyAttributeValue(ax, kAXPositionAttribute as CFString, &position)
+            AXUIElementCopyAttributeValue(ax, kAXSizeAttribute as CFString, &extent)
+            var point = CGPoint.zero
+            var actual = CGSize.zero
+            AXValueGetValue(position as! AXValue, .cgPoint, &point)
+            AXValueGetValue(extent as! AXValue, .cgSize, &actual)
+            return CGRect(origin: point, size: actual)
+        }
+        // 다른 모니터로 옮길 때 위치부터 바꾸면 크기가 원래 모니터에 묶여 덜 적용된다: 크기 → 위치 → 크기
+        setSize()
         AXUIElementSetAttributeValue(ax, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &origin)!)
-        AXUIElementSetAttributeValue(ax, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
-
-        var position: CFTypeRef?
-        var extent: CFTypeRef?
-        AXUIElementCopyAttributeValue(ax, kAXPositionAttribute as CFString, &position)
-        AXUIElementCopyAttributeValue(ax, kAXSizeAttribute as CFString, &extent)
-        AXValueGetValue(position as! AXValue, .cgPoint, &origin)
-        AXValueGetValue(extent as! AXValue, .cgSize, &size)
-        return CGRect(origin: origin, size: size)
+        setSize()
+        // 더 큰 모니터로 옮긴 직후에는 큰 크기가 아직 허용되지 않아 목표보다 작게 남는다. 잠시 뒤 한 번 더 맞춘다
+        let applied = current().size
+        if applied.width < frame.width - 1 || applied.height < frame.height - 1 {
+            Thread.sleep(forTimeInterval: 0.3)
+            setSize()
+        }
+        return current()
     }
 
     /// 창을 맨 앞으로 가져온다: AX로 창을 올리고 그 앱을 활성화한다.
