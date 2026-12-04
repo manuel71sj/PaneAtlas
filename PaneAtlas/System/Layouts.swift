@@ -13,6 +13,10 @@ struct Layout: Codable, Identifiable {
     var id: String { name }
     let name: String
     let entries: [Entry]
+    /// 저장할 때의 모니터 구성(UUID). 이 기록이 없는 예전 레이아웃은 자동 복원 대상이 아니다
+    var displays: [String]? = nil
+    /// 모니터 구성이 이 레이아웃과 같아지면 자동으로 복원
+    var autoRestore: Bool? = nil
 }
 
 /// 매칭에 쓰는 현재 창 요약
@@ -53,6 +57,9 @@ enum LayoutMatcher {
 final class LayoutStore {
     static let shared = LayoutStore()
     private(set) var layouts: [Layout]
+    @ObservationIgnored private var pending: Task<Void, Never>?
+    /// 직전 모니터 구성. 해상도·배율만 바뀐 알림에는 복원하지 않으려고 둔다
+    @ObservationIgnored private var lastDisplays = Set<String>()
 
     private let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("PaneAtlas/layouts.json")
@@ -71,9 +78,38 @@ final class LayoutStore {
             return Layout.Entry(bundleID: bundleID, title: window.title, displayUUID: display.uuid,
                                 frame: window.frame.offsetBy(dx: -display.frame.minX, dy: -display.frame.minY))
         }
+        let autoRestore = layouts.first { $0.name == name }?.autoRestore
         layouts.removeAll { $0.name == name }
-        layouts.append(Layout(name: name, entries: entries))
+        layouts.append(Layout(name: name, entries: entries, displays: displays.map(\.uuid), autoRestore: autoRestore))
         write()
+    }
+
+    func setAutoRestore(_ layout: Layout, _ on: Bool) {
+        guard let index = layouts.firstIndex(where: { $0.name == layout.name }) else { return }
+        layouts[index].autoRestore = on
+        write()
+    }
+
+    /// 모니터 구성(UUID 집합)이 바뀌면 같은 구성이고 자동 복원이 켜진 레이아웃을 복원한다.
+    /// 재연결 직후에는 알림이 여러 번 오고 macOS가 창을 스스로 옮기므로 마지막 알림 2초 뒤에 한 번만 적용한다
+    func startAutoRestore() {
+        lastDisplays = Set(Displays.list().map(\.uuid))
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.pending?.cancel()
+                self?.pending = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled, let self else { return }
+                    let current = Set(Displays.list().map(\.uuid))
+                    guard current != self.lastDisplays else { return }
+                    self.lastDisplays = current
+                    if let layout = self.layouts.first(where: { $0.autoRestore == true && Set($0.displays ?? []) == current }) {
+                        self.restore(layout)
+                    }
+                }
+            }
+        }
     }
 
     func delete(_ layout: Layout) {

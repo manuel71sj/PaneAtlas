@@ -30,11 +30,18 @@ private struct LayoutSettings: View {
                 Text("저장한 레이아웃이 없습니다. 메뉴 막대의 「레이아웃 저장…」으로 저장합니다.")
                     .foregroundStyle(.secondary)
             }
+            Text("자동 복원: 모니터 구성이 저장할 때와 같아지면 그 레이아웃을 적용합니다.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
             ForEach(LayoutStore.shared.layouts) { layout in
                 HStack {
                     Text(layout.name)
                     Text("창 \(layout.entries.count)개").foregroundStyle(.secondary)
                     Spacer()
+                    Toggle("자동 복원", isOn: Binding(get: { layout.autoRestore ?? false },
+                                                   set: { LayoutStore.shared.setAutoRestore(layout, $0) }))
+                        .disabled(layout.displays == nil)
+                        .help(layout.displays == nil ? "모니터 구성 기록이 없는 예전 레이아웃입니다. 다시 저장하면 켤 수 있습니다." : "")
                     Button("삭제") { LayoutStore.shared.delete(layout) }
                 }
             }
