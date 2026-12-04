@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor
 final class MapPanel: NSPanel {
     static let shared = MapPanel()
+    /// `/` 키로 검색 칸에 포커스를 옮긴다. MapView가 설정한다
+    var focusSearch: () -> Void = {}
 
     private init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -18,10 +20,15 @@ final class MapPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
 
-    /// Esc. SwiftUI 내용이 첫 응답자라 cancelOperation이 불리지 않으므로 이벤트를 먼저 본다.
+    /// Esc·`/`. SwiftUI 내용이 첫 응답자라 cancelOperation이 불리지 않으므로 이벤트를 먼저 본다.
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown && event.keyCode == 53 {
             close()
+            return
+        }
+        // 검색 칸에 입력 중이 아니면 `/`로 검색 칸에 포커스
+        if event.type == .keyDown && event.charactersIgnoringModifiers == "/" && !(firstResponder is NSTextView) {
+            focusSearch()
             return
         }
         super.sendEvent(event)

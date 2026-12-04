@@ -71,4 +71,17 @@ enum Windows {
         AXValueGetValue(extent as! AXValue, .cgSize, &size)
         return CGRect(origin: origin, size: size)
     }
+
+    /// 창을 맨 앞으로 가져온다: AX로 창을 올리고 그 앱을 활성화한다.
+    static func raise(_ window: Window) {
+        var value: CFTypeRef?
+        AXUIElementCopyAttributeValue(AXUIElementCreateApplication(window.pid), kAXWindowsAttribute as CFString, &value)
+        let ax = (value as? [AXUIElement] ?? []).first { element in
+            var id: CGWindowID = 0
+            return _AXUIElementGetWindow(element, &id) == .success && id == window.id
+        }
+        guard let ax else { return }
+        AXUIElementPerformAction(ax, kAXRaiseAction as CFString)
+        NSRunningApplication(processIdentifier: window.pid)?.activate()
+    }
 }

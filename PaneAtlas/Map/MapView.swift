@@ -8,12 +8,30 @@ struct MapView: View {
     let spaces: [Spaces.Space]
     /// 끌고 있는 창과 끈 거리·마우스 위치(지도 좌표)
     @State private var drag: (id: CGWindowID, translation: CGSize, location: CGPoint)?
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
+
+    /// 앱 이름·창 제목에 검색어가 들어간 창. 앞에서부터 쌓임 순서
+    private var matches: [Windows.Window] {
+        guard !query.isEmpty else { return [] }
+        return windows.filter { $0.appName.localizedCaseInsensitiveContains(query) || $0.title.localizedCaseInsensitiveContains(query) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("PaneAtlas").bold()
                 Spacer()
+                TextField("창 검색 (입력하면 바로 찾기)", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 260)
+                    .focused($searchFocused)
+                    .onSubmit {
+                        // Enter: 맞는 창 가운데 맨 앞 창을 앞으로 가져오고 지도를 닫는다
+                        guard let window = matches.first else { return }
+                        MapPanel.shared.close()
+                        Windows.raise(window)
+                    }
                 Text("Esc 닫기")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -38,7 +56,9 @@ struct MapView: View {
                     ForEach(windows.reversed()) { window in
                         let rect = transform.map(window.frame)
                         let moved = drag?.id == window.id ? drag!.translation : .zero
-                        WindowBox(window: window)
+                        WindowBox(window: window,
+                                  highlight: window.id == matches.first?.id ? .target
+                                      : matches.contains { $0.id == window.id } ? .match : .none)
                             .frame(width: rect.width, height: rect.height)
                             .offset(x: rect.minX + moved.width, y: rect.minY + moved.height)
                             .zIndex(drag?.id == window.id ? 1 : 0)
@@ -81,6 +101,10 @@ struct MapView: View {
             }
         }
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .onAppear {
+            searchFocused = true
+            MapPanel.shared.focusSearch = { searchFocused = true }
+        }
     }
 
     /// 마우스가 놓인 모니터와 띠로 정한 놓을 자리(전역 좌표). 모니터 밖이면 nil
@@ -95,7 +119,11 @@ struct MapView: View {
 
 /// 창 상자: 앱 아이콘 + 앱 이름, 창 제목(길면 말줄임)
 struct WindowBox: View {
+    enum Highlight { case none, match, target }
+
     let window: Windows.Window
+    /// 검색에 맞으면 강조 고리, Enter로 가져올 창은 더 진하게
+    let highlight: Highlight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -112,6 +140,12 @@ struct WindowBox: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.background.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
         .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(.tertiary))
+        .overlay {
+            if highlight != .none {
+                RoundedRectangle(cornerRadius: 3)
+                    .strokeBorder(Color.accentColor.opacity(highlight == .target ? 1 : 0.5), lineWidth: highlight == .target ? 3 : 2)
+            }
+        }
         .clipped()
     }
 }
