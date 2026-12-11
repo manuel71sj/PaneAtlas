@@ -32,12 +32,17 @@ enum URLCommand: Equatable {
 
     @MainActor
     func run() {
+        Task { await runAsync() }
+    }
+
+    @MainActor
+    func runAsync() async {
         switch self {
         case .openMap:
             MapPanel.shared.show()
         case .applyLayout(let name):
             if let layout = LayoutStore.shared.layouts.first(where: { $0.name == name }) {
-                LayoutStore.shared.restore(layout)
+                await LayoutStore.shared.restore(layout)
             }
         case .switchWorkspace(let name):
             if let workspace = WorkspaceStore.shared.workspaces.first(where: { $0.name == name }) {

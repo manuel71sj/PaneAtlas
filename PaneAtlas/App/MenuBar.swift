@@ -10,11 +10,15 @@ struct MenuBar: View {
         Text(permission.desktopShortcuts ? "데스크탑 전환 단축키: 켜짐" : "데스크탑 전환 단축키: 꺼짐")
         Divider()
         Button("레이아웃 저장…") {
-            if let name = askLayoutName() { LayoutStore.shared.save(name: name) }
+            if let name = askLayoutName() {
+                Task { await LayoutStore.shared.save(name: name) }
+            }
         }
         Menu("레이아웃 복원") {
             ForEach(LayoutStore.shared.layouts) { layout in
-                Button(layout.name) { LayoutStore.shared.restore(layout) }
+                Button(layout.name) {
+                    Task { await LayoutStore.shared.restore(layout) }
+                }
             }
         }
         .disabled(LayoutStore.shared.layouts.isEmpty)
@@ -39,7 +43,7 @@ struct MenuBar: View {
     private func askLayoutName() -> String? {
         let alert = NSAlert()
         alert.messageText = "레이아웃 저장"
-        alert.informativeText = "현재 Space의 창 배치를 이 이름으로 저장합니다. 같은 이름이 있으면 바꿉니다."
+        alert.informativeText = "모든 데스크탑의 창 배치를 이 이름으로 저장합니다. 같은 이름이 있으면 바꿉니다."
         let field = NSTextField(frame: CGRect(x: 0, y: 0, width: 260, height: 24))
         alert.accessoryView = field
         alert.addButton(withTitle: "저장")

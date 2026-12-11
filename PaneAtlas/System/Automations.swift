@@ -44,15 +44,16 @@ enum Automations {
                 try? await Task.sleep(for: .milliseconds(200))
             }
             for automation in matched {
-                URLCommand.parse(automation.run)?.run()
+                await URLCommand.parse(automation.run)?.runAsync()
             }
         }
     }
 
     /// 모니터 조합(UUID 집합)이 바뀌고 자리 잡은 뒤 LayoutStore가 부른다
-    static func displaysChanged(count: Int) {
-        for automation in load() where automation.when == .displaysChange && (automation.displays ?? count) == count {
-            URLCommand.parse(automation.run)?.run()
+    static func displaysChanged(displays: Set<String>) async {
+        for automation in load() where automation.when == .displaysChange && (automation.displays ?? displays.count) == displays.count {
+            guard Set(Displays.list().map(\.uuid)) == displays else { return }
+            await URLCommand.parse(automation.run)?.runAsync()
         }
     }
 }

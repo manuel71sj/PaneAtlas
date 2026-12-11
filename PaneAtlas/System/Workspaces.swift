@@ -58,7 +58,7 @@ final class WorkspaceStore {
                 try? await Task.sleep(for: .milliseconds(300))
             }
             if let layout = LayoutStore.shared.layouts.first(where: { $0.name == workspace.layoutName }) {
-                LayoutStore.shared.restore(layout)
+                await LayoutStore.shared.restore(layout)
             }
         }
     }
